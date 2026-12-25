@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memocracy~mediaempire~ — 完全版（全八章）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f0e8;color:#1a1209;font-family:'Courier New',Courier,monospace;min-height:100vh}
+#app{max-width:680px;margin:0 auto;padding:0 0 3rem}
+
+#hdr{border-bottom:3px double #8c7a5a;padding:1rem 1rem 0.6rem;text-align:center;background:#faf6ec}
+#paper-name{font-size:30px;font-weight:900;letter-spacing:2px;font-family:Georgia,serif;line-height:1}
+#paper-sub{font-size:10px;color:#7a6e5a;letter-spacing:3px;margin-top:2px}
+#dateline{font-size:11px;color:#7a6e5a;margin-top:4px;border-top:1px solid #8c7a5a;padding-top:4px}
+
+#stats{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #8c7a5a;background:#e8dfc8}
+#stats.with-health{grid-template-columns:repeat(6,1fr)}
+.stat{padding:6px 4px;text-align:center;border-right:1px solid #8c7a5a}
+.stat:last-child{border-right:none}
+.stat-label{font-size:9px;color:#7a6e5a;letter-spacing:1px;text-transform:uppercase;display:block}
+.stat-val{font-size:16px;font-weight:700;font-family:Georgia,serif;display:block;margin-top:1px}
+.stat-bar{height:3px;margin-top:3px;border-radius:1px;background:#c8bfa8;overflow:hidden}
+.stat-fill{height:100%;border-radius:1px;transition:width 0.5s ease}
+.f-money{background:#b8860b}.f-rep{background:#2d5a27}.f-power{background:#8b0000}
+.f-tech{background:#1a6b8a}.f-dep{background:#6b2fa0}.f-health{background:#c2185b}
+.f-health.maint{background:#607d8b}
+#stat-health{display:none}
+@keyframes statAppear{0%{background:#c2185b}100%{background:#e8dfc8}}
+#stat-health.appear{display:block;animation:statAppear 1.2s ease forwards}
+
+#ticker{font-size:10px;color:#7a6e5a;padding:3px 1rem;background:#e8dfc8;border-bottom:1px solid #8c7a5a;overflow:hidden;white-space:nowrap}
+#flag-panel{padding:5px 1rem;background:#1a1209;color:#a0936a;font-size:9px;font-family:monospace;letter-spacing:1px;border-bottom:1px solid #8c7a5a}
+
+#progress-wrap{height:2px;background:#c8bfa8}
+#progress-fill{height:100%;background:#1a1209;transition:width 0.5s ease;width:0%}
+
+#scene{padding:1rem;border-bottom:1px solid #8c7a5a;min-height:150px}
+#scene-eyebrow{font-size:10px;color:#c0392b;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+#scene-text{font-size:14px;line-height:1.8;font-family:Georgia,serif;white-space:pre-line}
+#scene-date{font-size:11px;color:#7a6e5a;margin-top:8px;font-style:italic}
+
+#result{display:none;padding:12px 1rem;border-bottom:1px solid #8c7a5a;font-size:13px;font-family:Georgia,serif;line-height:1.8;background:#e8dfc8;border-left:4px solid #1a1209}
+#result.show{display:block;animation:fadeIn 0.4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#result-title{font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;color:#7a6e5a;font-family:monospace}
+
+#choices{padding:0.75rem 1rem}
+.choice-btn{
+  width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;
+  border:1px solid #8c7a5a;background:#faf6ec;cursor:pointer;
+  font-family:Georgia,serif;font-size:13px;line-height:1.5;
+  display:flex;gap:12px;align-items:flex-start;
+  transition:background 0.15s,transform 0.1s,opacity 0.3s;border-radius:2px;color:#1a1209
+}
+.choice-btn:hover{background:#e8dfc8;transform:translateX(3px)}
+.choice-btn.chosen{background:#e8dfc8;border-color:#1a1209;transform:translateX(3px)}
+.choice-btn.unchosen{opacity:0.35;pointer-events:none}
+.choice-btn.locked{opacity:.4;cursor:not-allowed;pointer-events:none}
+.choice-req{font-size:10px;color:#c0392b;font-family:monospace;display:block;margin-top:3px}
+.choice-letter{
+  font-size:11px;font-weight:700;letter-spacing:1px;
+  background:#1a1209;color:#f5f0e8;padding:1px 5px;border-radius:1px;
+  flex-shrink:0;margin-top:1px;font-family:monospace
+}
+.choice-main{font-weight:700;display:block;margin-bottom:2px}
+.choice-flavor{font-size:11px;color:#7a6e5a;font-style:italic;font-family:monospace;display:block}
+/* 健康20未満：思考の靄。選択肢の文字がわずかに歪み、明滅する */
+@keyframes hazeFlicker{0%,100%{opacity:1}46%{opacity:.9}50%{opacity:.65}54%{opacity:.9}}
+body.mind-haze .choice-main{filter:blur(.4px);letter-spacing:.05em;animation:hazeFlicker 3.1s infinite}
+body.mind-haze .choice-flavor{filter:blur(.7px);opacity:.75}
+body.mind-haze #scene-text{text-shadow:0 0 2px rgba(60,40,20,.35)}
+
+.next-wrap{text-align:right;padding:8px 0 0}
+.next-btn{
+  padding:8px 24px;background:#1a1209;color:#f5f0e8;
+  border:none;cursor:pointer;font-family:'Courier New',monospace;font-size:12px;
+  letter-spacing:2px;border-radius:2px;transition:opacity 0.2s
+}
+.next-btn:hover{opacity:0.78}
+
+/* 章間ブレイク（ネタバレなし・年代表示のみ） */
+#chapter-break{display:none;padding:3rem 1rem;text-align:center;background:#faf6ec;border-top:3px double #8c7a5a}
+#chapter-break h2{font-family:Georgia,serif;font-size:22px;margin-bottom:0.4rem}
+#chapter-break p{font-size:12px;color:#7a6e5a;font-family:monospace;margin-bottom:1.5rem;line-height:1.8}
+#break-next{padding:10px 28px;background:#1a1209;color:#f5f0e8;border:none;cursor:pointer;
+  font-family:Georgia,serif;font-size:14px;letter-spacing:1px;border-radius:2px;transition:opacity 0.2s}
+#break-next:hover{opacity:0.78}
+
+/* エンディング＋答え合わせ */
+#final-end{display:none;padding:2rem 1rem;text-align:center;background:#1a1209;color:#f5f0e8;border-top:3px double #8c7a5a}
+#ending-emoji{font-size:48px;margin-bottom:0.5rem}
+#ending-title{font-family:Georgia,serif;font-size:26px;margin-bottom:0.8rem}
+#ending-desc{font-size:13px;line-height:2;font-family:Georgia,serif;max-width:520px;margin:0 auto 1.5rem;white-space:pre-line}
+.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:1.5rem 0}
+.sg-item{font-size:11px;font-family:monospace;text-align:center;padding:8px 4px;border:1px solid #5a4a3a;background:#2a2015;color:#f0e8d8}
+.sg-val{font-size:22px;font-weight:700;font-family:Georgia,serif;display:block;margin-bottom:2px}
+#recap{text-align:left;max-width:560px;margin:2rem auto 0;border-top:1px solid #5a4a3a;padding-top:1.5rem}
+#recap h3{font-family:Georgia,serif;font-size:16px;text-align:center;margin-bottom:1.2rem;letter-spacing:2px}
+.recap-ch{margin-bottom:1.4rem;border:1px dashed #5a4a3a;padding:10px 12px}
+.recap-ch h4{font-size:12px;font-family:monospace;letter-spacing:1px;margin-bottom:6px;color:#d8c8a8}
+.recap-stats{font-size:10px;font-family:monospace;color:#a0936a;margin-bottom:6px;letter-spacing:0.5px}
+.recap-lines{font-size:11px;font-family:monospace;line-height:1.9;color:#f0e8d8;white-space:pre-wrap}
+#restart-btn{
+  padding:10px 28px;background:#f5f0e8;color:#1a1209;
+  border:none;cursor:pointer;font-family:Georgia,serif;font-size:14px;
+  letter-spacing:1px;border-radius:2px;margin-top:1.6rem;transition:opacity 0.2s
+}
+#restart-btn:hover{opacity:0.78}
+.end-note{font-size:11px;color:#a0936a;margin-top:1.2rem;font-family:monospace;line-height:1.8;border-top:1px solid #5a4a3a;padding-top:1rem}
+
+@keyframes pulseWarn{0%,100%{opacity:1}50%{opacity:.35}}
+#b-money.danger{background:#c0392b;animation:pulseWarn 1s infinite}
+#b-health.danger{background:#c0392b;animation:pulseWarn 1s infinite}
+#ticker.danger{color:#c0392b;font-weight:700}
+
+#bankrupt-end{display:none;padding:2rem 1rem;text-align:center;background:#2a1210;color:#f0e0d8;border-top:3px double #c0392b}
+#bankrupt-end h2{font-family:Georgia,serif;font-size:24px;margin-bottom:0.8rem;color:#e74c3c}
+#bankrupt-end p{font-size:12px;color:#d8b8a8;margin-bottom:1rem;font-family:monospace;line-height:1.8}
+#bankrupt-retry{padding:10px 28px;background:#e74c3c;color:#2a1210;border:none;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px;border-radius:2px;margin-top:0.5rem;transition:opacity 0.2s}
+#bankrupt-retry:hover{opacity:0.78}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hdr">
+    <div id="paper-name">◆ Voidmedia ◆</div>
+    <div id="paper-sub">Voidmedia — EST. 1981 — FULL EDITION</div>
+    <div id="dateline">第一章：創業の狼煙 ／ 1981〜1990</div>
+  </div>
+
+  <div id="stats">
+    <div class="stat"><span class="stat-label">資金</span><span class="stat-val" id="v-money">30</span><div class="stat-bar"><div class="stat-fill f-money" id="b-money" style="width:30%"></div></div></div>
+    <div class="stat"><span class="stat-label">評判</span><span class="stat-val" id="v-rep">30</span><div class="stat-bar"><div class="stat-fill f-rep" id="b-rep" style="width:30%"></div></div></div>
+    <div class="stat"><span class="stat-label">権力</span><span class="stat-val" id="v-power">30</span><div class="stat-bar"><div class="stat-fill f-power" id="b-power" style="width:30%"></div></div></div>
+    <div class="stat"><span class="stat-label">技術力</span><span class="stat-val" id="v-tech">30</span><div class="stat-bar"><div class="stat-fill f-tech" id="b-tech" style="width:30%"></div></div></div>
+    <div class="stat"><span class="stat-label">依存性</span><span class="stat-val" id="v-dep">30</span><div class="stat-bar"><div class="stat-fill f-dep" id="b-dep" style="width:30%"></div></div></div>
+    <div class="stat" id="stat-health"><span class="stat-label" id="health-label">健康</span><span class="stat-val" id="v-health">--</span><div class="stat-bar"><div class="stat-fill f-health" id="b-health" style="width:0%"></div></div></div>
+  </div>
+
+  <div id="progress-wrap"><div id="progress-fill"></div></div>
+  <div id="ticker">■ 号外 ■</div>
+  <div id="flag-panel">[ 第一章 ]</div>
+
+  <div id="scene">
+    <div id="scene-eyebrow">事件簿</div>
+    <div id="scene-text">読み込み中…</div>
+    <div id="scene-date"></div>
+  </div>
+
+  <div id="result">
+    <div id="result-title">— 結果 —</div>
+    <div id="result-body"></div>
+  </div>
+
+  <div id="choices"></div>
+
+  <div id="chapter-break">
+    <h2 id="break-title"></h2>
+    <p id="break-sub"></p>
+    <button id="break-next"></button>
+  </div>
+
+  <div id="final-end">
+    <div id="ending-emoji"></div>
+    <h2 id="ending-title"></h2>
+    <div id="ending-desc"></div>
+    <div class="stat-grid" id="end-stats"></div>
+    <div id="recap"><h3>—— 七十九年の軌跡（答え合わせ）——</h3><div id="recap-body"></div></div>
+    <div class="end-note">1981年の地下室から2060年の新世界まで——七十九年の物語がここに閉じる。</div>
+    <button id="restart-btn" onclick="location.reload()">もう一度、1981年から</button>
+  </div>
+
+  <div id="bankrupt-end">
+    <h2>💸 倒産</h2>
+    <p>資金が尽きた。「Voidmedia」の名前は、ここで終わる。</p>
+    <button id="bankrupt-retry">この章の頭からやり直す</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  章データ（chapter1〜8.html から自動抽出・同期）
+//  ※このファイルは生成物。設問を直すときは chapterN.html を
+//    修正してから再生成すること（implementation_log.md参照）。
+// ============================================================
+
+const C1_QS = [
+  {
+    year:'昭和56年 / 1981年', eyebrow:'創業の選択',
+    text:'深夜二時の学生寮。空き缶と書き損じの原稿で、机の表面はもう見えない。前嶋が椅子を後ろ向きにまたいで、早口でまくしたてた。「学内の本当の話は、どの新聞にも載らない。だったら俺たちが載せる。今夜書いて、朝には全員の手にある。足りないのは、おまえの金と文章だけだ」。反体制的なミニコミ誌。たぶん売れない。たぶん捕まらない。前嶋はもう、二号目の話を始めている。一方、缶の下には大手新聞社の名刺が入った封筒があった。「学内の動向を週一で報告するだけでいい。謝礼は出す」。',
+    choices:[
+      {letter:'A',main:'ミニコミ誌に参加する',flavor:'「権力に媚びずに書きたいものを書く」',
+       eff:{money:-3,rep:+6,dep:+3},flags:{policy:'反骨'},
+       result:'印刷代のために財布をはたき、ガリ版刷りの第一号が完成した。配布した翌朝、知らない学生に「読んだ」と声をかけられた。金はない。だが、何かが始まった手応えがあった。'},
+      {letter:'B',main:'新聞社のバイトを選ぶ',flavor:'「プロの情報の流れを内側から学ぶ必要がある」',
+       eff:{money:+6,rep:-3,power:+3},flags:{kouan:true,policy:'順応'},
+       result:'週に一度、レポートを書いて封筒に入れる。内容は薄い。それでも振り込まれる金は確かだった。情報を売るとはこういうことだ、と妙に納得しながら、前嶋の顔を思い出した。'}
+    ]
+  },
+  {
+    year:'昭和57年 / 1982年', eyebrow:'ネタ選定',
+    text:'ゼミのレポートを口実に取材を続けていると、街にはネタが溢れていることに気づいた。問題は何を書くかだ。「宇宙人からの電波を受信した」と主張する電波男は、毎晩公園のベンチで空を見ている。過激派の集会には仮面をつけて潜入できるかもしれない。あるいは、地元議員の愛人が同じマンションに住んでいるという情報がある。',
+    choices:[
+      {letter:'A',main:'電波男を追う',flavor:'「宇宙人から電波を受信した男の話」',
+       eff:{rep:+3,dep:+3},flags:{ufo:true,policy:'娯楽'},
+       result:'三日間、電波男の隣に座り続けた。彼の語る宇宙人は具体的で、妙に説得力があった。記事を出すと「これは本物だ」という声と「頭がおかしい」という声が半々で届いた。どちらも次号を買った。'},
+      {letter:'B',main:'過激派に潜入する',flavor:'「爆弾製造の噂と地下組織の実態」',
+       eff:{rep:+6,dep:+3},flags:{kouan:true,policy:'硬派'},
+       result:'集会に三回通い、信用を得た。記事は社会に波紋を呼んだ。しかし翌週、見知らぬ男が編集部の前で煙草を吸いながらこちらを眺めていた。公安だろう、と誰かが言った。'},
+      {letter:'C',main:'議員の醜聞を暴く',flavor:'「地元政治家の愛人と裏金疑惑」',
+       eff:{rep:+6,dep:+6,power:-3},flags:{policy:'煽情'},
+       result:'写真と証言を揃えて一面に出した。号は売り切れた。議員事務所から電話が来たが、出なかった。広告の問い合わせも来た。こちらは出た。翌月、印刷所から「取引を考え直したい」という電話があった。誰の差し金かは、聞かなかった。'}
+    ]
+  },
+  {
+    year:'昭和58年 / 1983年', eyebrow:'商業化の決断',
+    text:'部数が増え、印刷所から「定期契約にしないか」と言われた。商業誌になる、ということだ。広告も入り始めるだろう。ここで方針を決める必要がある。何で読者を引きつけるか。それが今後十年の骨格になる。',
+    choices:[
+      {letter:'A',main:'大衆の感情を揺さぶる',flavor:'「怒りと欲望を刺激する紙面を作れ」',
+       eff:{money:+6,rep:+3,dep:+9},flags:{policy:'煽情'},
+       result:'「衝撃」「暴露」「怒り」——見出しに感情語を入れると部数が跳ねることを発見した。識者には批判された。読者は増えた。批判した識者も、こっそり読んでいた。'},
+      {letter:'B',main:'市民の声に寄り添う',flavor:'「地域の現場から、丁寧に」',
+       eff:{money:+3,rep:+6,dep:+3},flags:{policy:'中道'},
+       result:'伸びは緩やかだった。しかし読者からの手紙が増えた。「あなたたちだけが書いてくれた」という言葉が混じっていた。それが何より重かった。'},
+      {letter:'C',main:'誰も書かない情報を独占する',flavor:'「アングラ、マニアック、地下の真実」',
+       eff:{dep:+6},flags:{ufo:true,policy:'地下'},
+       result:'UFO、都市伝説、政府の隠蔽——一般紙が相手にしない情報を集めた。部数は多くないが、読者の熱量が異常に高い。彼らは次号を待ち続けている。'}
+    ]
+  },
+  {
+    year:'昭和59年 / 1984年', eyebrow:'共同創業者の選択',
+    text:'法人化を決意した。しかし一人では限界がある。四人の人物が声をかけてきた。誰か一人を迎え入れる。この選択は、会社の性格を決定する。',
+    choices:[
+      {letter:'A',main:'秀才の前嶋を迎える',flavor:'「あいつがいれば、俺は前だけ見ていられる」',
+       eff:{rep:+6,tech:+3},flags:{founder:'maejima'},
+       result:'前嶋は優秀だった。業務が整理され、取材の質が上がった。ただし彼は時折、遠くを見る目をする。その目が何を見ているのか、まだわからない。'},
+      {letter:'B',main:'政治家の息子、水島を迎える',flavor:'「扉を開けてくれる人間が必要だ」',
+       eff:{power:+9,money:+3},flags:{policy:'権力寄り',founder:'mizushima'},
+       result:'水島は予想外にまっとうな男だった。父親の名前を使うことを嫌い、自分の足で動いた。しかし政界の義理は確実に積み上がっていく。それが何を意味するか、まだ問わないことにした。'},
+      {letter:'C',main:'コンピューターオタクの加藤を迎える',flavor:'「技術を制する者が次の時代を制する」',
+       eff:{tech:+9,dep:+3},flags:{netTech:true,founder:'kato'},
+       result:'加藤はキーボードを叩き続けた。データベース、通信、暗号——彼の頭の中には我々の知らない世界がある。報酬の話は、まだ出ていない。いつか来る、とは思っている。'},
+      {letter:'D',main:'経済学専攻の友人、橘を迎える',flavor:'「生き残ることが、すべての前提だ」',
+       eff:{money:+6,rep:+3},flags:{founder:'tachibana'},
+       result:'橘は数字に強く、無駄な出費を嫌った。安定感が生まれた。ただし「それはリスクが高い」という言葉を聞く頻度が増えた。慎重さと臆病は、紙一重だ。'}
+    ]
+  },
+  {
+    year:'昭和60年 / 1985年', eyebrow:'資金調達の誘惑',
+    text:'部数は伸びているのに、資金が足りない。印刷所の支払いが来月に迫っている。そこへ、地元で顔の利く男が訪ねてきた。スーツは高そうだが、目が笑っていない。「必要なら用意できる。条件は後で話そう」。合法的な調達にも動いているが、間に合うかどうかわからない。',
+    choices:[
+      {letter:'A',main:'借りる',flavor:'「背に腹は変えられない」',
+       eff:{money:+9,rep:-3},flags:{yakuza:true},
+       result:'封筒が届いた。中身は現金で、名刺が一枚添えてあった。「困ったときはいつでも」。その言葉の重さを測る余裕は、今はない。印刷所に振り込んだ。号は出た。'},
+      {letter:'B',main:'断って合法的な手段を探す',flavor:'「借りを作るな。自分の足で立て」',
+       eff:{money:+3,rep:+6},flags:{},
+       result:'断った翌日から、銀行と読者への予約購読の営業を始めた。ギリギリだったが間に合った。清潔でいることのコストが、ようやくわかった気がした。'}
+    ]
+  },
+  {
+    year:'昭和60年 / 1985年', eyebrow:'禁断の録音',
+    text:'電子工学の学生が、高級料亭の盗聴電波を偶然拾った。テープには政府高官の声が入っている。大物政治家の汚職を示す内容だ。これは武器になる。問題は、どう使うかだ。',
+    choices:[
+      {letter:'A',main:'闇市で売る',flavor:'「金に変える。それだけだ」',
+       eff:{money:+6,rep:-3},flags:{kouan:true,yakuza:true},
+       result:'仲介者を通じて現金化した。かなりの額になった。しかしその夜、仲介者から電話があった。「公安が動いている。しばらく連絡を控えてくれ」。テープの代償は、思ったより高かった。'},
+      {letter:'B',main:'当事者の政治家を脅す',flavor:'「口止め料と引き換えに、扉を開けさせる」',
+       eff:{money:+3,power:+9},flags:{kouan:true},
+       result:'高官の秘書に電話をかけた。翌日、代理人が来た。金と、一枚の名刺。その名刺が開ける扉の重さを、後で知ることになる。これが権力の入口だ。'},
+      {letter:'C',main:'すべて公開する',flavor:'「これが本物のジャーナリズムだ」',
+       eff:{rep:+9,power:-6,money:-3},flags:{policy:'反骨'},
+       result:'スクープは日本中を揺るがした。評判は急騰したが、政界に強力な敵を作った。広告スポンサーも数社が撤退した。これが本物の報道の代償だ。'}
+    ]
+  },
+  {
+    year:'昭和61年 / 1986年', eyebrow:'技術への賭け',
+    text:'アメリカで軍事ネットワークが民間に開放されるという話を聞いた。インターネット、と呼ぶらしい。天才プログラマーの学生が研究資金を求めてきた。眉唾だと思う。しかし彼の目は本気だ。',
+    choices:[
+      {letter:'A',main:'資金を出す',flavor:'「通信が次の戦場になる。先に押さえろ」',
+       req:{money:15},eff:{money:-6,tech:+6},flags:{netTech:true},
+       result:'半信半疑で資金を渡した。学生は礼も言わずに帰った。翌週から、深夜に電話がかかってくるようになった。「動いた」「繋がった」。意味はわからないが、興奮は伝わってきた。'},
+      {letter:'B',main:'無視する',flavor:'「おもちゃに金は出せない」',
+       eff:{},flags:{},
+       result:'「まだ早い」と断った。翌年、その学生が別の出資者を得たと聞いた。三年後、その技術の名前を新聞で見た。あのとき、と思ったが、口には出さなかった。'}
+    ]
+  },
+  {
+    year:'昭和62年 / 1987年', eyebrow:'国家の訪問',
+    text:'公安の男がオフィスに来た。スーツ、メガネ、薄い笑顔。「左翼取材の際の未公開写真と名簿を渡してほしい」。断れば何かが起きる。渡せば何かが終わる。',
+    choices:[
+      {letter:'A',main:'渡す',flavor:'「今は生き残ることが先だ」',
+       eff:{rep:-6,power:+3},flags:{kouan:true},
+       result:'封筒を手渡した瞬間、空気が変わった気がした。男は「ご協力に感謝します」と言って立った。何かが終わった。そしておそらく、何かが始まった。'},
+      {letter:'B',main:'突っぱねる',flavor:'「取材源の秘匿は、報道の最後の砦だ」',
+       eff:{rep:+6,power:-3,money:-3},flags:{},
+       result:'「お断りします」の一言で男は帰った。翌週から税務調査が入った。しかし読者からの支持の手紙が増えた。戦うとはこういうことだ、と初めて思った。'}
+    ]
+  },
+  {
+    year:'昭和63年 / 1988年', eyebrow:'買収の機会',
+    text:'競合の芸能ゴシップ誌がスキャンダルで炎上し、廃刊寸前だ。版権と読者リストを含め、破格の値段で買える。泥船かもしれない。しかし読者の数は本物だ。',
+    choices:[
+      {letter:'A',main:'買収する',flavor:'「読者は資産だ。泥ごと手に入れる」',
+       req:{money:20},eff:{money:-9,rep:-3,dep:+6,power:+3},flags:{},
+       result:'契約書にサインした瞬間、芸能界の人脈と炎上の余熱が両方やってきた。評判は下がった。しかし読者は増えた。清潔さと規模は、たいてい反比例する。'},
+      {letter:'B',main:'見送る',flavor:'「火の粉は払う。今はまだ足元を固める」',
+       eff:{rep:+3},flags:{},
+       result:'断った。炎上の余波はなかった。市場に空白が生まれた。その穴をどう埋めるかを、静かに考え始めた。'}
+    ]
+  },
+  {
+    year:'昭和63年 / 1988年', eyebrow:'匿名の海',
+    text:'加藤が提案してきた。「パソコン通信のホスト局を開設しよう。電話回線で繋いで、読者が匿名で書き込める掲示板を作る」。匿名。その言葉が引っかかる。',
+    choices:[
+      {letter:'A',main:'開設する',flavor:'「匿名の言葉には、本音が宿る」',
+       eff:{tech:+6,dep:+6,money:-3},flags:{netTech:true},
+       result:'深夜、モデムの接続音が響く。最初の書き込みは罵倒だった。次は告白だった。その次は陰謀論だった。全部、本音だった。人はこんなにも語りたかったのか、と思った。'},
+      {letter:'B',main:'時期尚早と判断する',flavor:'「紙の言葉には重さがある。まだその時ではない」',
+       eff:{rep:+3},flags:{},
+       result:'断った。加藤は少し残念そうだったが、何も言わなかった。紙の力を信じる、という選択をした。技術の波が来ていることは、知っていた。'}
+    ]
+  },
+  {
+    year:'昭和64年・平成元年 / 1989年', eyebrow:'歴史の瞬間',
+    text:'ベルリンから連絡が入った。壁が崩れる、という。特派員を派遣すれば、歴史の現場から速報できる。費用は高い。しかし大手の後追いをするか、自分の目で見るかは、別の話だ。',
+    choices:[
+      {letter:'A',main:'特派員を派遣する',flavor:'「歴史の証人になれ。それだけでいい」',
+       req:{money:15},eff:{money:-6,rep:+9,power:+3,dep:+3},flags:{},
+       result:'特派員の田中が壁の崩壊を撮った。翌朝の号外は刷り切れた。全国紙が我が社の写真を引用した。それが何より大きかった。引用される側になった、ということが。'},
+      {letter:'B',main:'大手の配信記事を使う',flavor:'「現実的に考えれば、それで充分だ」',
+       eff:{rep:-3,dep:+3},flags:{},
+       result:'共同通信の配信記事で号外を出した。売れた。しかし読者の一人から手紙が来た。「どこかで読んだ気がしました」。その一行が、しばらく頭から離れなかった。'}
+    ]
+  },
+  {
+    year:'昭和64年 / 1989年深夜', eyebrow:'未知からの信号',
+    text:'深夜、サーバーに異常なデータが届いた。発信元不明。解読すると、2040年頃の天体配置データに見える。誤送信か。ノイズか。あるいは——。',
+    choices:[
+      {letter:'A',main:'保管して解析させる',flavor:'「本物かどうかは、後でわかる」',
+       eff:{tech:+3,money:-3},flags:{ufo:true},
+       result:'加藤が徹夜で解析した。「偽造するには膨大な計算が必要です。そして——天体配置は正確です」。沈黙が続いた。このデータが何を意味するか、誰も口にしなかった。'},
+      {letter:'B',main:'削除する',flavor:'「ノイズに構うな。本業に集中しろ」',
+       eff:{},flags:{ufo:'dead'},
+       result:'「消せ」と言った。加藤は何も言わずに削除した。データは消えた。そのことを、後で思い出す日が来るとは、このとき思わなかった。'}
+    ]
+  },
+  {
+    year:'平成2年 / 1990年', eyebrow:'第一章の決断——至高の指針',
+    text:'1980年代が終わる。デジタル革命の足音が聞こえる。バブルの熱狂、政治の腐敗、情報爆発——次の十年は、何もかもが変わるだろう。我が社が最も大切にすべき「指針」を、今ここで決める。',
+    choices:[
+      {letter:'A',main:'技術とスピード',flavor:'「デジタルの最先端へ。遅れた者は消える」',
+       eff:{tech:+9},flags:{netTech:true,policy:'デジタル先端'},
+       result:'技術に賭けることを決めた。スピードが正義になる時代が来る、という確信があった。情報を最初に届けた者が、次の時代の王になる。'},
+      {letter:'B',main:'人と人脈',flavor:'「テクノロジーより人間だ。繋がりが情報を生む」',
+       eff:{power:+9},flags:{policy:'権力人脈'},
+       result:'人脈を選んだ。政界、財界、そして裏社会——人間が動かす情報網には、デジタルには真似できない深度がある。誰が誰に何を欲しているか。それを知る者が支配する。'},
+      {letter:'C',main:'大衆の熱狂',flavor:'「民衆が求めるものを与え続けよ」',
+       eff:{dep:+9},flags:{policy:'大衆扇動'},
+       result:'熱狂を選んだ。人は真実より興奮を求めている。我が社はその欲求に応え続ける。読者が我が社なしでは生きられない状態を作る。それが最終的な支配だ。'},
+      {letter:'D',main:'真実と信頼',flavor:'「何者にも屈しない報道が、最後に残る」',
+       eff:{rep:+9},flags:{policy:'調査報道'},
+       result:'信頼を選んだ。遠回りだと知っている。しかし権力にも金にも媚びない報道機関が存在することの意味を、まだ信じている。それが最終的に最大の力になると、信じることにした。'}
+    ]
+  }
+];
+
+const C2_Q03V = {
+  maejima:{
+    text:'電話が鳴った。あの頃の声だった。\n\n「弁護士を立てた。資産の半分と顧客リストに権利があると言っている」。独立、という言葉は使わなかった。裏切り、という言葉も使わなかった。ただ電話は切れた。',
+    choices:[
+      {letter:'A',main:'法廷で戦う',flavor:'「一円も渡さない」',
+       eff:{money:-6,rep:-3},flags:{},
+       result:'裁判は長かった。費用も嵩んだ。最終的に和解した。前嶋は去り、顧客リストの三割が消えた。彼が遠くを見ていた理由が、ようやくわかった。'},
+      {letter:'B',main:'条件付きで合意する',flavor:'「彼の貢献は本物だった」',
+       eff:{money:-6,rep:+6},flags:{},
+       result:'資産の一部を渡した。前嶋は「ありがとう」と言った。初めて言われた気がした。会社は小さくなった。しかし後腐れはなかった。'}
+    ]
+  },
+  mizushima:{
+    text:'電話が鳴った。あの頃の声だった。\n\n「親父が大臣になった。ついては、野党の追及記事を止めてほしい。代わりに便宜を図る」。声は穏やかだった。水島本人が、この電話を嫌がっていることは、声でわかった。',
+    choices:[
+      {letter:'A',main:'要求を受け入れる',flavor:'「権力との関係を深める」',
+       eff:{power:+9,rep:-6},flags:{},kokka:+2,
+       result:'記事を止めた。翌月、許認可がひとつ通った。何かを売った気がした。何を売ったのかは、しばらく考えないことにした。'},
+      {letter:'B',main:'断る',flavor:'「報道機関として、それだけはできない」',
+       eff:{power:-6,rep:+6},flags:{},kokka:-2,
+       result:'「わかった」と水島は言った。それきり電話は来なくなった。扉が一枚閉まった。別の扉が、どこかで開くかもしれない。'}
+    ]
+  },
+  kato:{
+    text:'電話が鳴った。あの頃の声だった。\n\n「サーバーの費用が足りない。三百万、追加で入れてくれないと、システムを止める」。脅しではなく、事実として言った。それが余計に腹が立った。',
+    choices:[
+      {letter:'A',main:'払う',flavor:'「インフラは命綱だ」',
+       eff:{money:-9,tech:+3},flags:{katoPaid:true},
+       result:'払った。加藤は礼も言わずにキーボードに戻った。その背中を見ながら、依存と信頼の区別が曖昧になってきていることに気づいた。'},
+      {letter:'B',main:'追い出して内製化する',flavor:'「技術を他人に握られたまま戦えない」',
+       eff:{money:-6,tech:+9},flags:{},
+       result:'「出ていけ」と言った。加藤は驚いた顔をした。三ヶ月かけて、システムを自分たちで作り直した。高くついたが、誰にも脅されなくなった。'}
+    ]
+  },
+  tachibana:{
+    text:'電話が鳴った。あの頃の声だった。\n\n「衛星放送もインターネットも、全部やめるべきだ。数字を見ろ」。橘は試算書を三枚並べた。正しかった。だから余計に腹が立った。',
+    choices:[
+      {letter:'A',main:'橘の判断に従う',flavor:'「生き残ることが前提だ」',
+       eff:{money:+9,tech:-6},flags:{},
+       result:'投資を止めた。橘の試算通り、資金は安定した。しかし三年後、デジタルへ先行した競合が市場を取りに来たとき、我が社には武器がなかった。'},
+      {letter:'B',main:'決裂する',flavor:'「守りに入った組織は、必ず死ぬ」',
+       eff:{money:-6,rep:+3},flags:{},
+       result:'「出ていってくれ」と言った。橘は静かに荷物をまとめた。残ったのは不安定な資金と、自分の判断だけだった。それで充分だと思うことにした。'}
+    ]
+  }
+};
+
+const C2_QS = [
+  {
+    year:'平成3年 / 1991年', eyebrow:'崩壊の音',
+    text:'広告局の田村が青い顔で入ってきた。「三和不動産、契約解除です。理由は言えないって」。バブルが終わった、という言葉はまだ誰も使っていないが、数字はとっくに終わっている。印刷所への支払いが三ヶ月後に迫っている。',
+    choices:[
+      {letter:'A',main:'経営危機を読者に正直に告白する',flavor:'「隠すな。書け」',
+       eff:{rep:+9,money:+3},flags:{},
+       result:'一面に書いた。「我が社は苦しい」。編集部は止めろと言った。出した翌日、見知らぬ読者から定期購読の振込が百件届いた。人は正直な媒体を、案外待っている。'},
+      {letter:'B',main:'怒りと不景気を煽る特集で部数を稼ぐ',flavor:'「民衆の怒りを束ねろ」',
+       eff:{money:+6,rep:-3,dep:+6},flags:{},
+       result:'「誰が日本を壊したか」という特集が飛ぶように売れた。評論家に批判された。批判した評論家も、次の号を買った。怒りは燃料だ。ただし燃やし続けるには、怒りを供給し続けなければならない。'},
+      {letter:'C',main:'リストラを断行して生き残る',flavor:'「感情より数字だ」',
+       eff:{money:+9,rep:-6},flags:{},
+       result:'橘が試算を持ってきた。半数を削れば二年は持つ。サインした。去っていく顔を、できるだけ見ないようにした。組織は生き残った。何かが変わった気がした。何が変わったのかは、まだわからない。'}
+    ]
+  },
+  {
+    year:'平成4年 / 1992年', eyebrow:'電波を掴む',
+    text:'通産省の認可が下りた。CSデジタル衛星放送、免許申請の受付開始。活字の十倍の人間に届く媒体が、突然手の届く場所に来た。問題は資金と、そもそも映像をやる覚悟があるかどうかだ。',
+    choices:[
+      {letter:'A',main:'全力で申請する',flavor:'「映像を制する者が次の十年を制する」',
+       req:{money:15},eff:{money:-6,tech:+9,power:+3},flags:{},
+       result:'審査を通過した。設備投資の見積もりが届いた。数字を見て笑いが出た。しかしサインした。テレビ局を持つメディアになった、という事実が、翌日から電話の質を変えた。'},
+      {letter:'B',main:'見送って紙に集中する',flavor:'「活字の深さは映像には出せない」',
+       eff:{rep:+6},flags:{},
+       result:'申請しなかった。競合が次々と参入する中、紙の精度を上げることだけを考えた。届く人数は少ない。しかし届いた言葉の重さは、映像には真似できないと信じた。信じることにした。'}
+    ]
+  },
+  {
+    year:'平成5年 / 1993年', eyebrow:'共同創業者からの連絡',
+    text:'', // Q03_VARIANTS により動的に設定
+    special:'q03'
+  },
+  {
+    year:'平成6年 / 1994年', eyebrow:'光の使者',
+    text:'「光明真理会」の広報担当、と名乗る男が訪ねてきた。清潔なスーツ、穏やかな目。「広告を出させてほしい。信者は二十万人います」。その三日前、別の男が封筒を置いていった。中に一枚の紙。「あの組織は武器を蓄えている」。',
+    choices:[
+      {letter:'A',main:'広告を受け入れる',flavor:'「金に色はない。今は」',
+       eff:{money:+9,rep:-6},flags:{komyo:'ad'},
+       result:'契約書にサインした。翌月から全面広告が入り続けた。編集部の何人かが顔をしかめた。気にしないことにした。金に色はない——今は。'},
+      {letter:'B',main:'内部告発を調査して報道する',flavor:'「これは取材対象だ」',
+       eff:{rep:+9,money:-3,dep:+3},flags:{komyo:'report'},
+       result:'記者の中沢を潜入させた。三ヶ月後、中沢が内部文書を持ち帰った。記事を出した翌日、政府が動いた。スクープとはこういうものだ、と思った。そして中沢の顔色が、取材前と変わっていることにも気づいた。'},
+      {letter:'C',main:'静観する',flavor:'「嵐が来るまで待つ」',
+       eff:{},flags:{komyo:'wait'},
+       result:'封筒の紙を引き出しにしまった。広告も断った。何もしなかった。それが正しい判断かどうか、嵐が来るまでわからない。'}
+    ]
+  },
+  {
+    year:'平成7年 / 1995年', eyebrow:'神戸が燃えている',
+    text:'午前五時四十六分。電話が鳴った。神戸だ、という声。報道部長の木村が「どうしますか」と聞いた。資金はない。しかし今行かなければ、我が社はいつまでも後追いのメディアだ。',
+    choices:[
+      {letter:'A',main:'記者を全員神戸へ送る',flavor:'「現場にいた者が、歴史を書く」',
+       eff:{money:-6,rep:+9,dep:+3},flags:{},
+       result:'記者たちは瓦礫の中を歩いた。泥だらけの写真が届いた。号外を出した。翌日、全国紙が我が社の写真を引用した。引用される側になった。それが何を意味するか、編集部の全員が理解していた。'},
+      {letter:'B',main:'政府発表を軸に速報する',flavor:'「正確さが信頼の基礎だ」',
+       eff:{dep:-3},flags:{},kokka:+1,
+       result:'政府の情報を確認しながら速報を出し続けた。誤報は出なかった。しかし現場の熱量は届かなかった。読者の一人から手紙が来た。「テレビと同じでした」。その一行が長く残った。'}
+    ]
+  },
+  {
+    year:'平成7年 / 1995年', eyebrow:'地下鉄で何かが起きた',
+    text:'朝の通勤時間帯、東京の地下鉄複数路線で同時に乗客が倒れているという情報が入り始めた。最初は「事故か」という声。次第に「毒ガス」という言葉が飛び交い始めた。何が起きているのかがまだ分からないまま、速報を出すかどうかの判断が迫られていた。',
+    choices:[
+      {letter:'A',main:'入ってきた情報をすべてリアルタイムで速報する',flavor:'「何が起きているかを、今すぐ人々に知らせる義務がある」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'速報を打ち続けた。混乱の中、自社の更新が止まらないことで、読者が情報を求めて集まった。誤情報も混じった。後で訂正した。それでも「最初に動いた」という事実は残った。'},
+      {letter:'B',main:'当局の確認が取れるまで速報を出さない',flavor:'「パニックを煽ることの方が、今は害になる」',
+       eff:{rep:+6,dep:-3},flags:{},
+       result:'待った。確認が取れた頃には、他社がすでに大量の速報を出していた。自社の最初の記事は遅かったが、誤りがなかった。どちらが正しかったか、今でも自分では答えが出ていない。'}
+    ]
+  },
+  {
+    year:'平成7年 / 1995年', eyebrow:'自粛の要請', dynamic:'q07',
+    text:'内閣官房から電話が来た。「捜査の妨げになる記事は控えてほしい」。丁寧な言い方だった。要求の内容は丁寧ではなかった。',
+    choices:[
+      {letter:'A',main:'自粛に応じる',flavor:'「今は協調すべき時だ」',
+       eff:{rep:-3},flags:{},kokka:+2,
+       result:'記事を止めた。政府との関係は守られた。しかし業界紙に「Voidmedia、自粛」と小さく書かれた。小さかったが、読んだ人間は読んでいた。'},
+      {letter:'B',main:'掲載を続ける',flavor:'「権力が怖れるものこそ、書く価値がある」',
+       eff:{rep:+6},flags:{kouan:true},kokka:+1,
+       result:'出し続けた。購読者が増えた。公安の男が、また来るようになった。今度は笑顔がなかった。'},
+      {letter:'C',main:'内閣官房からの要請そのものを記事にして公表する',flavor:'「圧力をかけられたという事実こそが、ニュースだ」',
+       eff:{rep:+9,power:-6},flags:{},kokka:-3,
+       result:'「政府、報道機関に自粛要請」という記事を出した。一面に載せた瞬間、後戻りはできなくなった。内閣官房から二度と電話は来なかった。代わりに、距離を置かれた。それでよかったのだと思っている。'}
+    ]
+  },
+  {
+    year:'平成8年 / 1996年', eyebrow:'無料という思想',
+    text:'Windows 95が売れている。「ホームページ」という言葉を知らない社員が、もういない。技術担当が言った。「ウェブに出ましょう。全部無料で」。無料、という言葉が引っかかった。',
+    choices:[
+      {letter:'A',main:'全記事を無料で公開する',flavor:'「情報は広まることで価値を持つ」',
+       eff:{dep:+9,money:-6},flags:{netTech:true},
+       result:'アクセスが爆発した。「Voidmedia」という名前が、日本中に広まった。しかし月末、経理が青い顔で来た。アクセスは増えた。収入は増えていなかった。'},
+      {letter:'B',main:'有料会員制サイトを立ち上げる',flavor:'「クオリティには対価を払わせろ」',
+       eff:{money:+3,rep:+3,dep:-3},flags:{netTech:true},
+       result:'最初の月、会員は百三十人だった。少ない、と思った。しかし彼らは熱心に読んだ。手紙も来た。少数の真剣な読者が、大勢の無関心な読者より重いことがある。ただ、「Voidmedia」の名前を知らない世代が、静かに増えていた。'},
+      {letter:'C',main:'紙に集中する',flavor:'「活字の深さはまだ死んでいない」',
+       eff:{rep:+3,tech:-3},flags:{},
+       result:'ウェブには出なかった。競合が次々と参入する中、紙の密度を上げることだけを考えた。時代に乗り遅れているのか、それとも地に足をつけているのか、まだわからない。'}
+    ]
+  },
+  {
+    year:'平成9年 / 1997年', eyebrow:'記事と広告の境界',
+    text:'消費税が上がり、広告市場が冷えた。大手通販の担当者が言った。「記事の体裁で商品を紹介してほしい。広告とは書かなくていい」。財務部長の試算では、これで半年は乗り切れる。',
+    choices:[
+      {letter:'A',main:'受け入れる',flavor:'「生き残れなければ、何も書けない」',
+       eff:{money:+9,rep:-9},flags:{},
+       result:'掲載した。読者には見分けがつかなかった。それが問題だった。三ヶ月後、読者のひとりがウェブに書いた。「Voidmediaの記事は信じられなくなった」。小さな炎だった。しかし火は、小さいうちは気づきにくい。'},
+      {letter:'B',main:'断る',flavor:'「読者を欺く媒体に、未来はない」',
+       eff:{money:-6,rep:+6},flags:{},
+       result:'断った。担当者は「残念です」と言って帰った。財務部長が別の試算を持ってきた。厳しかった。しかし読者への嘘をつかずに済んだ、という事実だけが、その夜の支えだった。'}
+    ]
+  },
+  {
+    year:'平成9年 / 1997年', eyebrow:'天安門と香港のあいだ',
+    text:'天安門事件から八年。社内の記者が、当時の現場にいた人物から新たな証言を得た。中国政府は「過去の話」として公式に封印し続けている。同時に、香港の返還が目前に迫っていた。香港の民主派メディアから連絡が来た。「返還前に、書いておいてほしいことがある」。',
+    choices:[
+      {letter:'A',main:'天安門の新証言を記事にし、香港返還の文脈と合わせて報じる',flavor:'「この瞬間を逃せば、証言者も声を失う」',
+       eff:{rep:+9,power:-3},flags:{},kokka:-2,
+       result:'報じた。中国政府から強い抗議が来た。自社の記者が中国本土に入れなくなった。それでも、香港返還の日に自社の記事が最も多く引用されたという事実は、長く残った。'},
+      {letter:'B',main:'証言は保留し、香港返還の事実報道に徹する',flavor:'「確認できないことは書けない。今は事実だけを記録する」',
+       eff:{rep:+3,money:+3},flags:{},
+       result:'事実だけを報じた。証言者とはその後、連絡が取れなくなった。香港の返還式典の映像を見ながら、何かを失ったという感覚だけが残った。'}
+    ]
+  },
+  {
+    year:'平成10年 / 1998年', eyebrow:'破綻の前夜',
+    text:'大手都市銀行の幹部から封筒が届いた。中身は内部文書。「来月、この銀行は破綻する」。金融庁から電話が来た。「市場への影響を考えて、掲載を控えてほしい」。二つの封筒が、机の上に並んでいる。',
+    choices:[
+      {letter:'A',main:'掲載する',flavor:'「市民が知る権利がある」',
+       eff:{rep:+9,power:-6},flags:{},kokka:+1,
+       result:'出した。翌月、銀行は本当に破綻した。「Voidmediaが先に書いていた」と言われた。金融庁との関係は、完全に終わった。それでよかったのか、今でもわからない。ただ、書いたことだけは後悔していない。'},
+      {letter:'B',main:'掲載を見送る',flavor:'「社会的混乱を避けるべきだ」',
+       eff:{rep:-6},flags:{},kokka:+2,
+       result:'止めた。翌月、別の社が報じた。「Voidmediaは知っていたのに隠した」という声がウェブに広まった。正しい判断をしたはずが、どこかで何かを間違えた気がした。'},
+      {letter:'C',main:'匿名でウェブに流す',flavor:'「記事にはしない。しかし情報は出す」',
+       eff:{dep:+6,rep:+3},flags:{},kokka:-1,
+       result:'名前のないサイトに情報を落とした。我が社の関与は表面上わからない。しかしネット上で「正体不明の筋から来た情報」という言葉が静かに広まり始めた。信頼と匿名性が、奇妙な形で結びついていた。'}
+    ]
+  },
+  {
+    year:'平成11年 / 1999年', eyebrow:'世紀末の売り方',
+    text:'「コンピュータが誤作動して文明が終わる」という話が街に溢れている。Y2K問題。専門家の見解は割れている。編集会議で意見が分かれた。どう報じるか。',
+    choices:[
+      {letter:'A',main:'危機を煽る大特集を組む',flavor:'「恐怖は売れる」',
+       eff:{money:+9,rep:-6},flags:{},
+       result:'特集号は完売した。しかし2000年1月1日、何も起きなかった。読者の何人かが「騙された」と書いた。恐怖で売った代償を、新しい世紀の最初の日に知った。'},
+      {letter:'B',main:'冷静な技術解説を届ける',flavor:'「パニックより、正確な情報を」',
+       eff:{money:-3,rep:+9},flags:{},
+       result:'売れなかった。しかし2000年1月2日、読者から手紙が来た。「あなた方だけが冷静でした」。遅れて届く評価がある、ということを、また覚えた。'},
+      {letter:'C',main:'「Y2Kは情報操作だ」という独自論を展開する',flavor:'「誰も言わないことを言う。それが我々だ」',
+       eff:{dep:+9,rep:-3},flags:{},
+       result:'熱狂的な支持と、強烈な批判が同時に来た。どちらも激しかった。我が社の読者層が、静かに変わり始めていることに、このとき気づかなかった。'}
+    ]
+  },
+  {
+    year:'平成11年 / 1999年', eyebrow:'回線を持つ者',
+    text:'NTTがADSL整備を発表した。インターネットが電話と同じインフラになる。技術担当が言った。「今のうちに自社サーバーとネットワークを持つべきです。後から作るのは、何倍もかかります」。数字を見た。その通りだった。',
+    choices:[
+      {letter:'A',main:'自社インフラを整備する',flavor:'「情報インフラは自前で持つ。それだけだ」',
+       req:{money:20},eff:{money:-9,tech:+9},flags:{netTech:true},
+       result:'莫大な投資だった。三年間、資金が苦しかった。しかしその回線と、そのサーバーが、十年後に別の意味を持ち始める。先を読んだのではない。信じたのだ。'},
+      {letter:'B',main:'外部クラウドに依存する',flavor:'「コンテンツに集中する。インフラは借りればいい」',
+       eff:{money:+3,tech:-3},flags:{},
+       result:'合理的だった。コストは下がった。しかし基盤を他人に握られているという感覚が、ずっと背後にあった。それが問題になる日が来るかどうか、まだわからない。'}
+    ]
+  },
+  {
+    year:'平成12年 / 2000年', eyebrow:'新しい世紀の指針',
+    text:'2000年。二十世紀が終わった。九〇年代に起きたことを数えると、バブル崩壊、震災、テロ、ネットの誕生——我が社は生き残った。次の十年で何を目指すか。それだけが残った問いだ。',
+    choices:[
+      {letter:'A',main:'デジタル覇権',flavor:'「紙を捨て、ウェブで世界を取りに行く」',
+       eff:{tech:+9},flags:{policy2:'デジタル覇権'},
+       result:'決めた。紙の時代が終わる、とは思っていない。しかしデジタルで勝てない媒体に未来はない、とも思っている。どちらも正しい。だから選んだ。'},
+      {letter:'B',main:'権力の核心へ',flavor:'「情報は、権力の近くにある」',
+       eff:{power:+9},flags:{policy2:'権力の核心'},
+       result:'政界と財界の中枢に食い込む。そこにしかない情報がある。泥臭い義理と人脈が武器になる世界がある。綺麗ではない。しかし強い。'},
+      {letter:'C',main:'市民の声の代弁者',flavor:'「草の根から、情報の民主主義を作る」',
+       eff:{rep:+9},flags:{policy2:'市民の声の代弁者'},
+       result:'インターネットは初めて、普通の人間に発信力を与えた。その声を束ねる媒体になる。権力でも娯楽でもなく、市民と共に立つ場所を選んだ。'},
+      {letter:'D',main:'娯楽帝国',flavor:'「人が求めるのは、真実より熱狂だ」',
+       eff:{dep:+9},flags:{policy2:'娯楽帝国'},
+       result:'欲望と好奇心を刺激し続ける。読者が我が社なしでは一日を過ごせない状態を作る。それが最終的な支配だ。綺麗ではない。しかし正直だ。'}
+    ]
+  }
+];
+
+const C3_Q01V = {
+  'デジタル覇権':{
+    text:'紙からウェブへの軸移動を決めて一年。社内の半分はまだ紙に未練がある。検索エンジンとポータルサイトが力をつけ始めている中、自社のウェブ事業部に何を求めるか。',
+    choices:[
+      {letter:'A',main:'ポータル化を急ぐ',flavor:'「入口を取った者が、すべてを取る」',
+       eff:{dep:+6,money:+3,rep:-3},flags:{},
+       result:'ニュース以外のコンテンツも抱え込み、サイトを巨大化させた。アクセスは伸びた。しかし「ニュースの会社」という看板が、いつの間にかぼやけ始めていた。'},
+      {letter:'B',main:'報道の専門性に絞る',flavor:'「何でも屋になったら、何でもない者になる」',
+       eff:{rep:+6,tech:+3},flags:{},
+       result:'規模では負けても、専門性では負けないと決めた。検索エンジンの上位に自社の記事が並ぶようになった。地味だが、確実な積み重ねだった。'}
+    ]
+  },
+  '権力の核心':{
+    text:'政界・財界との太いパイプを築く方針を掲げて一年。新しい内閣が発足し、古い人脈の何人かが要職に就いた。声がかかった。',
+    choices:[
+      {letter:'A',main:'政府の情報発信を支援する立場に回る',flavor:'「中枢の近くにいることが力になる」',
+       eff:{power:+9,rep:-3},flags:{},kokka:+1,
+       result:'政府系の審議会に席をもらった。情報は早く入るようになった。しかし「あの社は政府の代弁者だ」という声が、業界の隅で囁かれ始めた。'},
+      {letter:'B',main:'距離を保ちつつ人脈だけ活用する',flavor:'「近づきすぎれば、書けなくなる」',
+       eff:{power:+3},flags:{},
+       result:'会食には出るが、審議会には出ない。微妙な距離感を保った。人脈は腐らなかったが、深まりもしなかった。'}
+    ]
+  },
+  '市民の声の代弁者':{
+    text:'草の根の発信力を束ねる方針を掲げて一年。読者投稿欄が今までで一番分厚くなった。玉石混淆の声をどう扱うか。',
+    choices:[
+      {letter:'A',main:'読者投稿を編集部の検証なしに掲載する',flavor:'「声の大きさより、声の多さを」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'投稿欄が爆発的に厚くなった。読者は熱狂した。しかし未検証の誤情報が一件、後に大きな訂正を必要とすることになる。'},
+      {letter:'B',main:'検証チームを新設して投稿を扱う',flavor:'「声を届けることと、声を保証することは別だ」',
+       eff:{rep:+9,money:-3},flags:{},
+       result:'コストがかかった。しかし「ここに載った投稿は信用できる」という評判が、静かに広まり始めた。'}
+    ]
+  },
+  '娯楽帝国':{
+    text:'欲望と好奇心を刺激し続ける方針を掲げて一年。スキャンダル記事の比率は、もう編集部内でも誰も数えていない。',
+    choices:[
+      {letter:'A',main:'さらにスキャンダル路線を加速する',flavor:'「真実より熱狂、それが選んだ道だ」',
+       eff:{dep:+9,rep:-6},flags:{},
+       result:'部数は伸び続けた。しかし取材対象だった芸能人の一人が、記事を理由に活動を休止した。読者は次の話題にもう移っていた。'},
+      {letter:'B',main:'娯楽性は保ちつつ取材倫理の線を引く',flavor:'「熱狂を売っても、人を壊すのは違う」',
+       eff:{rep:+3,dep:-3},flags:{},
+       result:'一部の読者は「弱くなった」と書いた。それでも、編集部の誰かが眠れない夜は減った。'}
+    ]
+  }
+};
+
+const C3_Q03V = {
+  'デジタル覇権':{
+    text:'WTO加盟を終えたばかりの中国市場が、巨大な可能性として目の前にある。話を持ち込んできたのは、現地の大手検索ポータルだった。提携すればコンテンツ配信網にそのまま乗れる。検閲フィルタはポータル側のアルゴリズムに組み込まれる形で、自社の手は直接汚れない。',
+    choices:[
+      {letter:'A',main:'アルゴリズム経由の検閲を受け入れて配信網に乗る',flavor:'「フィルタを動かすのはあちらだ。配信するのは我々だ」',
+       eff:{dep:+6,tech:+3,rep:-3},flags:{},
+       result:'配信網に乗った。アクセス数は桁違いに伸びた。どの記事がフィルタで止められているのか、自社側からは見えない仕組みになっていた。見えないことが、ある意味で都合がよかった。'},
+      {letter:'B',main:'アルゴリズムへの依存を避け、自社配信にこだわる',flavor:'「仕組みの中身が見えないものに、記事を預けたくない」',
+       eff:{tech:+6,rep:+3},flags:{},
+       result:'配信網には乗らなかった。規模では及ばないが、何が読者に届き何が届かないかを、自分たちの目で把握できる状態を保った。'}
+    ]
+  },
+  '権力の核心':{
+    text:'WTO加盟を終えたばかりの中国市場が、巨大な可能性として目の前にある。話は現地メディアからではなく、本国の在外公館を経由して来た。政府間の経済交流の一環として、提携を後押ししたいという。検閲条件は「現地の法律を尊重するだけ」と説明された。',
+    choices:[
+      {letter:'A',main:'政府間ルートに乗って提携する',flavor:'「国同士の流れに乗ることは、間違いではない」',
+       eff:{power:+6},flags:{},kokka:+1,
+       result:'在外公館の紹介状を手に、提携は驚くほど滑らかに進んだ。読者数は伸びた。同時に、この提携が誰の手柄として政界で語られているのかを、ふと考える夜があった。'},
+      {letter:'B',main:'政府ルートを使わず、独自に条件交渉する',flavor:'「便宜は借りない。借りれば、いつか返すことになる」',
+       eff:{power:+3,rep:+3},flags:{},kokka:-1,
+       result:'時間はかかったが、検閲条件を一部緩和する独自の合意を取った。政界からの後押しはなかった分、誰にも借りを作らなかった。'}
+    ]
+  },
+  '市民の声の代弁者':{
+    text:'WTO加盟を終えたばかりの中国市場が、巨大な可能性として目の前にある。持ち込まれた話は、検閲を逃れて発信を続ける現地の市民ジャーナリストのネットワークからだった。提携すれば彼らの声を国外に出す窓口になれる。代わりに、本国の検閲当局から正式な提携は望めない。',
+    choices:[
+      {letter:'A',main:'市民ジャーナリストのネットワークと連携する',flavor:'「検閲されない声を運ぶことに、価値がある」',
+       eff:{rep:+9,power:-3},flags:{},
+       result:'連携した。現地の生々しい声が紙面に載るようになった。同時に、現地当局からの公式な取材許可は完全に閉ざされた。窓は開いたが、正面の扉は閉まった。'},
+      {letter:'B',main:'当局との関係を切らないため連携を見送る',flavor:'「正面から入る道も、まだ捨てたくない」',
+       eff:{power:+3,rep:-3},flags:{},
+       result:'見送った。市民ネットワークの落胆は伝わってきた。正式な取材ルートは保てたが、現地の生の声は、結局どこかで誰かが伝えたものを通してしか届かなかった。'}
+    ]
+  },
+  '娯楽帝国':{
+    text:'WTO加盟を終えたばかりの中国市場が、巨大な可能性として目の前にある。話は芸能・娯楽コンテンツの配信代理店から来た。検閲は政治記事の話で、娯楽コンテンツにはほとんど及ばないという。市場参入の一番楽な入口に見えた。',
+    choices:[
+      {letter:'A',main:'娯楽コンテンツ経由で市場に入る',flavor:'「政治を書かないなら、検閲は関係ない」',
+       eff:{dep:+9,money:+6,rep:-3},flags:{},
+       result:'娯楽コンテンツが先に大陸で広まった。政治記事を書かないことを条件に市場に居場所を得た。会社の看板の半分が、いつのまにか娯楽専業のものに見えるようになっていた。'},
+      {letter:'B',main:'娯楽専業化への懸念から見送る',flavor:'「入口が楽な道は、たいてい出口も狭い」',
+       eff:{rep:+3},flags:{},
+       result:'見送った。目先の市場は逃したが、「政治を書けないなら入らない」という一線は、後に他の判断でも基準として残った。'}
+    ]
+  }
+};
+
+const C3_Q08V = {
+  'デジタル覇権':{
+    text:'内閣府の担当者が訪ねてきた。要求は具体的だった。「データベースへのAPIアクセスを」。紙の名簿ではなく、システムそのものへの接続を求められている。技術担当が「これは一度開けたら、閉じる権限はこちら側に残らないかもしれません」と警告した。',
+    choices:[
+      {letter:'A',main:'限定的なAPIアクセスを提供する',flavor:'「技術的に制御できる範囲なら、応じられる」',
+       eff:{tech:+3},flags:{},kokka:+1,
+       result:'アクセス権を絞った形で提供した。表向きは協力の体裁を保てた。だが、絞った権限が本当に守られているかを検証する手段は、自社側にはなかった。'},
+      {letter:'B',main:'システム接続そのものを拒否する',flavor:'「一度開けた扉は、二度と完全には閉まらない」',
+       eff:{tech:+3,power:-3},flags:{},kokka:-2,
+       result:'拒否した。技術的な独立性は守られた。政府側の苦い顔は、しばらく会議の記録に残った。'}
+    ]
+  },
+  '権力の核心':{
+    text:'内閣府の担当者が訪ねてきた。要求は、これまでの良好な関係の延長として、ごく自然な調子で来た。担当者の口ぶりは「いつものお願い」と変わらなかった。断るという選択肢が、最初からほとんど想定されていない空気があった。',
+    choices:[
+      {letter:'A',main:'求められた通りに協力する',flavor:'「ここで断る関係ではない」',
+       eff:{power:+6},flags:{},kokka:+2,
+       result:'ほとんど議論もなく協力した。関係はさらに深まった。何を渡したのか、社内の誰も正確には把握していなかった。'},
+      {letter:'B',main:'この件だけは関係を盾に断る',flavor:'「いつもの関係だからこそ、ここで線を引く」',
+       eff:{power:-3,rep:+3},flags:{},kokka:-2,
+       result:'断った。担当者は驚いた顔をした。これまで積み上げた関係に、初めて小さな亀裂が入った。それでも、線を引いたという事実は残った。'}
+    ]
+  },
+  '市民の声の代弁者':{
+    text:'内閣府の担当者が訪ねてきた。要求を知った読者投稿欄が、即座に反応した。「協力するなら、読者は二度とあなた方に情報を託さない」という投稿が殺到した。判断は、もう編集部だけのものではなくなっていた。',
+    choices:[
+      {letter:'A',main:'読者の声に押される形で公然と拒否する',flavor:'「読者が守ってくれと言うなら、守る」',
+       eff:{rep:+9,power:-3},flags:{},kokka:-3,
+       result:'拒否を一面で表明した。読者からの信頼は跳ね上がった。政府からは「市民を煽った」という非公式な苦言が届いた。'},
+      {letter:'B',main:'読者の反応とは別に、独自の判断で対応を決める',flavor:'「声の大きさで決めることが、市民の声を代弁することとは違う」',
+       eff:{rep:-3},flags:{},kokka:+1,
+       result:'静かに、限定的な協力で折り合いをつけた。一部の読者は「裏切られた」と書いた。説明を尽くしたが、納得してもらえたかはわからない。'}
+    ]
+  },
+  '娯楽帝国':{
+    text:'内閣府の担当者が訪ねてきた。要求への関心は、編集部内でも薄かった。取材先データベースの大半は、芸能関係の連絡先と業界の裏情報だ。「これを国が欲しがる理由のほうが気になる」という声が一人から上がった以外、議論にもならなかった。',
+    choices:[
+      {letter:'A',main:'大した問題と思わず協力する',flavor:'「困らせる相手でもないし、断る理由もない」',
+       eff:{},flags:{},kokka:+1,
+       result:'あっさり協力した。何が渡ったのか、後で誰も思い出せなかった。困ったことは、しばらく起きなかった。'},
+      {letter:'B',main:'念のため一部の情報だけ伏せて協力する',flavor:'「面倒なことになる気配だけは、避けておく」',
+       eff:{},flags:{},
+       result:'一部を伏せて協力した。なぜそこだけ伏せたのか、自分でもうまく説明できなかった。ただ、何かが引っかかっていた。'}
+    ]
+  }
+};
+
+const C3_Q09V = {
+  'デジタル覇権':{
+    text:'北朝鮮からの脱北者を名乗る人物が、内部情報を持って接触してきた。持ち込まれたのは紙の証言だけではなく、衛星画像と通信記録のデータだった。技術担当が「うちの解析チームなら、本物かどうかある程度まで検証できます」と言った。',
+    choices:[
+      {letter:'A',main:'自社の解析チームで徹底的に検証してから判断する',flavor:'「裏付けは、技術で取れる範囲まで取る」',
+       eff:{tech:+6,rep:+6},flags:{},
+       result:'三週間の解析を経て、データの大部分に整合性があると判断し掲載した。検証の手法そのものが評価され、他メディアから解析協力の依頼が来るようになった。'},
+      {letter:'B',main:'解析には限界があると判断し、慎重に見送る',flavor:'「技術で確認できることと、真実であることは違う」',
+       eff:{tech:+3,rep:-3},flags:{},
+       result:'解析チームの結論は「断定できない」だった。掲載を見送った。後に情報の核心が事実と確認されたとき、技術的な慎重さの限界を思い知った。'}
+    ]
+  },
+  '権力の核心':{
+    text:'北朝鮮からの脱北者を名乗る人物が、内部情報を持って接触してきた。情報を持ち込んだ人物の身元照会を、外務省の知人に頼んだ。「扱いには気をつけてほしい。今、外交的に微妙な時期だ」という非公式な注釈つきで、身元の裏付けだけは戻ってきた。',
+    choices:[
+      {letter:'A',main:'外務省の意向を踏まえた形で報じる',flavor:'「裏付けはもらった。出し方は配慮する」',
+       eff:{power:+3,rep:-3},flags:{},
+       result:'外交的な配慮を効かせた書き方で掲載した。波紋は抑えられた。同時に、記事の鋭さも一緒に削られていたことに、後から気づいた。'},
+      {letter:'B',main:'外務省の意向にかかわらずそのまま報じる',flavor:'「裏付けは借りても、書き方までは借りない」',
+       eff:{power:-6,rep:+6},flags:{},
+       result:'そのまま掲載した。外務省からの非公式な抗議が来た。せっかく築いた人脈の一つが、この記事をきっかけに冷えていった。'}
+    ]
+  },
+  '市民の声の代弁者':{
+    text:'北朝鮮からの脱北者を名乗る人物が、内部情報を持って接触してきた。情報を持ち込んだ脱北者支援団体は、市民の声を伝える活動を長く続けてきた相手だった。これまでの読者投稿の連携を通じて、すでに一定の信頼関係がある。だからこそ、判断は重い。',
+    choices:[
+      {letter:'A',main:'これまでの信頼関係を根拠に踏み込んで報じる',flavor:'「積み重ねた信頼を、ここで使う」',
+       eff:{rep:+6,dep:+3},flags:{},
+       result:'報じた。支援団体との関係は一段と深まった。同時に「市民団体と一体化したメディア」という批判も一部から上がった。'},
+      {letter:'B',main:'信頼関係があるからこそ、より慎重に検証を重ねる',flavor:'「信頼しているからこそ、裏切れない」',
+       eff:{rep:+9},flags:{},
+       result:'検証に時間をかけた。支援団体は「待ってくれた」ことに感謝した。掲載は遅れたが、誰からも記事の正確さを疑われなかった。'}
+    ]
+  },
+  '娯楽帝国':{
+    text:'北朝鮮からの脱北者を名乗る人物が、内部情報を持って接触してきた。情報の真偽より、「元工作員の衝撃証言」という見出しの売れ行きの方に、編集部の関心は向いていた。検証チームの一人が「これは扇情的に書きすぎるとまずい話だ」と珍しく強く言った。',
+    choices:[
+      {letter:'A',main:'衝撃性を前面に出して報じる',flavor:'「真偽の議論は、売れてから始まる」',
+       eff:{dep:+9,rep:-9},flags:{},
+       result:'扇情的な見出しで掲載した。爆発的に売れた。数週間後、情報の一部が誤りだったと判明し、報道の信頼性そのものへの批判が噴き上がった。'},
+      {letter:'B',main:'衝撃性を抑え、慎重な扱いに切り替える',flavor:'「これだけは、いつもの売り方をしない」',
+       eff:{rep:+6,dep:-3},flags:{},
+       result:'抑えた書き方で掲載した。部数は伸びなかった。しかし、いつもの路線の中で唯一、後から恥じなくて済む記事として残った。'}
+    ]
+  }
+};
+
+const C3_QS = [
+  {special:'q01', year:'平成13年 / 2001年', eyebrow:'新世紀の一年目'},
+  {
+    year:'平成13年 / 2001年', eyebrow:'同時多発テロ',
+    text:'ニューヨークの世界貿易センタービルに航空機が突入したという速報が、深夜にそのまま流れてきた。二棟目が崩れ落ちる映像をスタジオの全員が無言で見ていた。世界が変わる、という言葉が大げさに聞こえない朝だった。自社にも速報の判断が迫られている。',
+    choices:[
+      {letter:'A',main:'未確認情報も含めて速報を出し続ける',flavor:'「止まっている時間が、一番の罪だ」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'速報を打ち続けた。後に誤報と判明した一報が混じっていた。訂正を出したとき、編集部の誰かが「あの夜は誰だって同じだった」と言った。'},
+      {letter:'B',main:'確認の取れた情報のみを慎重に報じる',flavor:'「混乱の夜に、誤情報を増やしてはならない」',
+       eff:{rep:+9,dep:-3},flags:{},
+       result:'速報は遅れた。しかし誤報は一件も出さなかった。数日後、海外メディアから「正確だった」という評価が届いた。'}
+    ]
+  },
+  {special:'q03', year:'平成14年 / 2002年', eyebrow:'大陸の市場'},
+  {
+    year:'平成16年 / 2004年', eyebrow:'国産の交流サイト',
+    text:'招待制の国産交流サイトが静かに広まっている。実名に近い人間関係がそのままネット上に持ち込まれる、初めての場所だった。広告局が色めき立っている。',
+    choices:[
+      {letter:'A',main:'専属の編集部員を置いて運用に食い込む',flavor:'「人がいる場所に、我々もいるべきだ」',
+       eff:{dep:+6,tech:+3},flags:{},
+       result:'自社アカウントが急速にフォロワーを増やした。記事の拡散速度が変わった。同時に、読者の反応がこれまでより生々しく、速く、編集部に届くようになった。'},
+      {letter:'B',main:'距離を置いて様子を見る',flavor:'「実名のネットには、まだ何かが起きる気がする」',
+       eff:{rep:+3,tech:-3},flags:{},
+       result:'出遅れた。競合が先に足場を作った。半年後、ある投稿が原因で人間関係が破綻したという報道が相次ぎ、距離を置いた判断の意味を考え直した。'}
+    ]
+  },
+  {
+    year:'平成17年 / 2005年', eyebrow:'個人情報という資産',
+    text:'個人情報保護法が全面施行された。自社が抱える購読者データベースの扱いが、急に重い意味を持つようになった。営業部から「このデータをもっと活用すべきだ」という提案が来ている。',
+    choices:[
+      {letter:'A',main:'読者データを分析し広告事業に活用する',flavor:'「集めた情報には価値がある」',
+       eff:{money:+6,rep:-3},flags:{},
+       result:'精度の高い広告が打てるようになり、収益が改善した。同時に、読者の何人かから「見られている」という苦情が来るようになった。'},
+      {letter:'B',main:'データの利用を最小限に絞り、保護を優先する',flavor:'「信頼を売って稼ぐのは、本業ではない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'収益面では機会を逃した。しかし情報漏洩が業界で相次いだ年、自社の名前だけが一度も挙がらなかった。'}
+    ]
+  },
+  {
+    year:'平成18年 / 2006年', eyebrow:'ウイルスの夜',
+    text:'社内システムが深夜に異常な通信を始めた。技術担当が「感染しています、原稿データベースに到達するのは時間の問題です」と告げた。バックアップは三日前のものしかない。',
+    choices:[
+      {letter:'A',main:'システムを即時に全停止し復旧に専念する',flavor:'「止めるのは恥ではない。失うほうが恥だ」',
+       eff:{rep:+3,tech:-3},flags:{},
+       result:'二日間、紙の発行を旧来の手作業で乗り切った。読者は気づかなかった。社内には、危機を乗り越えたという奇妙な連帯感が残った。'},
+      {letter:'B',main:'発行を止めずに稼働させながら対処する',flavor:'「読者との約束を、システムの都合で破りたくない」',
+       eff:{tech:+3,rep:-3},flags:{},
+       result:'動かし続けた。被害は最小限だったが、原稿データの一部が破損し、ある記事の修正対応に後で苦労することになった。'}
+    ]
+  },
+  {
+    year:'平成19年 / 2007年', eyebrow:'炎上という現象',
+    text:'匿名の巨大掲示板に書かれた一行の憶測記事が、自社サイトのコメント欄に転載され、一晩で数万のアクセスを集めた。元の記事は自社の取材ではない。事実確認も済んでいない。',
+    choices:[
+      {letter:'A',main:'アクセスを優先してそのまま記事化する',flavor:'「すでに広まっている話なら、後追いに価値がある」',
+       eff:{dep:+6,rep:-6},flags:{},
+       result:'記事は爆発的に読まれた。三日後、内容の大部分が誤りだったと判明した。訂正記事のアクセス数は、元記事の十分の一だった。'},
+      {letter:'B',main:'事実確認を終えるまで記事化を見送る',flavor:'「広まっている速さは、正しさの証拠にならない」',
+       eff:{rep:+6,dep:-3},flags:{},
+       result:'競合に後追いされ、初動では負けた。しかし誤報を出さなかったという事実は、長い目で見れば部数より重い資産になった。'}
+    ]
+  },
+  {special:'q08', year:'平成20年 / 2008年', eyebrow:'国の名簿'},
+  {
+    year:'平成20年 / 2008年', eyebrow:'壁の向こう側',
+    text:'中国政府が国内インターネットへの検閲システムを本格稼働させた。アクセス遮断、キーワードフィルタ、発言の監視——その規模は前例がなかった。大陸への入り方を判断したあの日から六年。自社の中国語版サービスに、当局から通知が来た。「一部コンテンツの非表示対応を、今後の配信の条件とする」。中国市場には十三億人がいた。',
+    choices:[
+      {letter:'A',main:'検閲に応じて中国語版の配信を続ける',flavor:'「ここで退けば、何も伝えられなくなる」',
+       eff:{dep:+6,money:+6,rep:-3},flags:{},
+       result:'配信を続けた。利用者は増えた。何が非表示にされているかは、現地の担当者にしかわからなかった。自社のサービスが、検閲の道具の一部になっているのかもしれない、という考えを、しばらく頭から払えなかった。'},
+      {letter:'B',main:'検閲を拒否し、中国語版から撤退する',flavor:'「そういう条件でなら、続けられない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'撤退した。十三億人の読者を持つ可能性は、閉じた。同時に、何を非表示にするかを自分たちで決められるという事実は、最後まで守られた。'},
+      {letter:'C',main:'検閲の実態そのものを記事にする',flavor:'「この仕組みを世界が知るべきだ」',
+       eff:{rep:+9,power:-3},flags:{},kokka:-1,
+       result:'報じた。中国市場への道は完全に閉ざされた。同時に、「情報統制の実態を最初に詳報した」という評価が、自社の看板の一つになった。'}
+    ]
+  },
+  {
+    year:'平成20年 / 2008年', eyebrow:'連鎖する崩壊',
+    text:'米国の大手金融機関が経営破綻した。株価が世界同時に暴落し始めた。広告出稿がいくつかの取引先から止まった、という報告が当日のうちに入ってきた。経済危機を報じながら、自社も経済危機の中にいた。',
+    choices:[
+      {letter:'A',main:'危機の規模を正確に、速く報じ続ける',flavor:'「読者が今一番必要としているのは、冷静な事実だ」',
+       eff:{rep:+9,money:-3},flags:{},
+       result:'報じ続けた。広告収入は落ちたが、読者数は増えた。危機の時代に情報源として信頼されることの価値を、数字で確認した。'},
+      {letter:'B',main:'自社への影響を最小化するため、報道のトーンを抑える',flavor:'「過度な危機煽りは、社会にも自社にも害だ」',
+       eff:{money:+3,rep:-3},flags:{},
+       result:'抑えた。広告主との関係は守られた。同時に、他社が危機の深刻さを報じる中で、自社の記事だけが温度の低いものとして読まれた。'}
+    ]
+  },
+  {special:'q09', year:'平成20年 / 2008年', eyebrow:'もう一つの国'},
+  {
+    year:'平成21年 / 2009年', eyebrow:'買収という選択',
+    text:'経営の苦しい老舗メディアが、買収先を探しているという情報が入った。買収すれば読者基盤と紙のブランドを一気に手に入れられる。同時に、相手の負債と古い社風も丸ごと引き受けることになる。',
+    choices:[
+      {letter:'A',main:'買収を進める',flavor:'「規模は、それ自体が武器になる」',
+       req:{money:20},eff:{money:-9,dep:+6,power:+3},flags:{},
+       result:'買収を完了した。読者数は一気に伸びたが、統合作業は二年続いた。古いブランドの看板を、どこまで残すかという議論が今も社内にくすぶっている。'},
+      {letter:'B',main:'買収を見送り自力での成長に集中する',flavor:'「他人の歴史を背負うより、自分の歴史を作る」',
+       eff:{rep:+3,money:+3},flags:{},
+       result:'見送った。規模では出し抜かれたが、社内の文化は守られた。後にその買収先は経営破綻し、判断の正しさが静かに証明された。'}
+    ]
+  },
+  {
+    year:'平成22年 / 2010年', eyebrow:'手のひらの新しい画面',
+    text:'多機能携帯電話が急速に広まっている。技術担当が言った。「次は紙でもパソコンでもない。手のひらの中に、ニュースを届ける場所を作るべきです」。投資額は小さくない。',
+    choices:[
+      {letter:'A',main:'専用アプリの開発に踏み切る',flavor:'「次の十年の入口を、今のうちに確保する」',
+       req:{money:20},eff:{money:-9,tech:+9},flags:{},
+       result:'初版の評判は散々だった。作り直しに一年かかった。それでも早期の参入は功を奏し、一定のユーザー基盤を確保した。手のひらの中に自社の名前を置けたことの意味は、数字以上だった。'},
+      {letter:'B',main:'既存のウェブサイトの最適化で対応する',flavor:'「土台を変える前に、今ある土台を固める」',
+       eff:{money:+3,tech:-3},flags:{},
+       result:'投資を抑えられた。しかし数年後、専用アプリで先行した競合との差を、追いかける側として実感することになる。'}
+    ]
+  },
+  {
+    year:'平成22年 / 2010年', eyebrow:'十年の答え合わせ',
+    text:'二十一世紀最初の十年が終わった。デジタル、権力、市民、娯楽——選んだ方針は、思った通りの場所に会社を連れてきたか、それとも別の場所だったか。次の十年、何を変え、何を変えないか。',
+    choices:[
+      {letter:'A',main:'同じ方針をさらに突き進める',flavor:'「迷わず進む。それが我々のやり方だ」',
+       special:'amplify',
+       result:'十年前の選択を信じ続けることにした。強みはさらに強くなった。同時に、見えていない弱みも、おそらく同じだけ深くなっている。'},
+      {letter:'B',main:'方針を転換し、別の道を取り入れる',flavor:'「同じ十年を、もう一度繰り返す気はない」',
+       special:'shift',
+       result:'大きく舵を切った。社内には戸惑いと反発もあった。しかし変わらなければ生き残れない、という確信のほうが強かった。'}
+    ]
+  }
+];
+
+const C4_Q01V = {
+  same:{
+    text:'強みはさらに強くなった。同時に、見えていない弱みも、おそらく同じだけ深くなっている。震災後の混乱の中、その強みと弱みが同時に試される一年になった。',
+    choices:[
+      {letter:'A',main:'これまでの強みをさらに前面に押し出す',flavor:'「迷いは、もう過去に置いてきた」',
+       special:'amplify',
+       result:'一貫した姿勢が、混乱の年にむしろ評価された。「ぶれない」という評判が定着した。同時に、一貫しすぎることの息苦しさを感じる社員も増えていた。'},
+      {letter:'B',main:'強みを保ちつつ、初めて自己点検する',flavor:'「強さに胡座をかいたら、終わりが来る」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'社内に小さな検証チームを作った。指摘された弱点は、思っていたより根深かった。直視したことが、せめてもの収穫だった。'}
+    ]
+  },
+  shift:{
+    text:'大きく舵を切ったあの決断から、まだ一年。社内には戸惑いと反発が残っている。新しい方向への適応が、いよいよ本格的に試される。',
+    choices:[
+      {letter:'A',main:'転換を加速させ、後戻りできない体制を作る',flavor:'「中途半端が一番悪い」',
+       eff:{tech:+6,rep:-3},flags:{},
+       result:'反対していた社員の何人かが去った。残った組織は、新しい方向に一気に染まった。早かった分、傷も浅くは済まなかった。'},
+      {letter:'B',main:'転換と旧来路線を両立させる体制を作る',flavor:'「変えると決めたことと、変えなくていいことを分ける」',
+       eff:{money:+3,dep:-3},flags:{},
+       result:'二つの路線が社内に併存した。摩擦は減ったが、どちらの旗を掲げているのか、外から見るとわかりにくい会社になった。'}
+    ]
+  }
+};
+
+const C4_QS = [
+  {special:'q01', year:'平成23年 / 2011年', eyebrow:'十年目の朝'},
+  {
+    year:'平成25年 / 2013年', eyebrow:'バズという制度',
+    text:'「炎上した記事ほどシェアされる」というアルゴリズムの法則が、もう誰の目にも明らかになっていた。編集会議で若手が言った。「炎上を企画として組み込みましょう。狙って燃やせば、狙って稼げます」。',
+    choices:[
+      {letter:'A',main:'炎上を前提にした企画を制度化する',flavor:'「燃えることは、もう事故ではなく戦略だ」',
+       eff:{money:+6,dep:+6,rep:-6},flags:{},
+       result:'「炎上設計シート」という社内文書ができた。アクセスは安定して跳ねるようになった。同時に、記事を作る基準が「正しいか」より「燃えるか」に静かに置き換わっていった。'},
+      {letter:'B',main:'炎上ありきの企画は導入しない',flavor:'「狙って燃やすことと、燃えるのを覚悟して書くことは違う」',
+       eff:{rep:+6,money:-6},flags:{},
+       result:'導入しなかった。アクセス面では数字を伸ばす同業他社に見劣りした。しかし「あの社は燃やしには来ない」という評価が、一部の読者の間で静かな信頼になった。'}
+    ]
+  },
+  {
+    year:'平成27年 / 2015年', eyebrow:'誰も検証しない情報',
+    text:'SNS経由の未確認情報が、自社の記事より速く、自社の記事より広く拡散する時代になった。「これは陰謀論です」と編集部が指摘した投稿が、指摘した記事自体より十倍多くシェアされている。',
+    choices:[
+      {letter:'A',main:'拡散力のある陰謀論寄りの言説を一部取り込む',flavor:'「正しさより、届くことが先だ」',
+       eff:{dep:+9,rep:-6},flags:{},
+       result:'やんわりとした書き方で、いくつかの陰謀論的な見立てに乗った記事を出した。よく読まれた。しかし「ここまで書く社だったか」という声が、長年の読者から漏れ始めた。'},
+      {letter:'B',main:'陰謀論に対抗する検証記事を専門に出す',flavor:'「届かなくても、間違いは間違いだと言う」',
+       eff:{rep:+9,money:-3},flags:{},
+       result:'ファクトチェック専門のコーナーを作った。地味な作業の積み重ねだった。拡散力では到底及ばないが、「ここだけは信じられる」という読者の核ができ始めた。'}
+    ]
+  },
+  {
+    year:'平成28年 / 2016年', eyebrow:'動画の覇権',
+    text:'中国発の短尺動画プラットフォームが、日本の若年層に急速に浸透し始めた。情報消費がテキストから動画に移行している。自社の記事がどれだけ読まれるより、そのプラットフォームの動画一本の方が多く見られる現実があった。参入するなら今だという声と、中国資本との関係を懸念する声が、社内で真っ向からぶつかっていた。',
+    choices:[
+      {letter:'A',main:'中国発プラットフォームと提携して動画事業に参入する',flavor:'「読者がいる場所に行かなければ、読まれない」',
+       eff:{money:+6,dep:+6,tech:-3},flags:{},
+       result:'参入した。利用者は一気に増えた。同時に、配信の判断の一部が、自社ではなくプラットフォームのアルゴリズムに委ねられるようになった。何が広まり、何が広まらないかを、自分たちでは制御できない状態が、当たり前になっていった。'},
+      {letter:'B',main:'独自の動画フォーマットを自社開発する',flavor:'「土台を他人に作らせたくない」',
+       req:{money:15},eff:{tech:+9,money:-6},flags:{},
+       result:'開発に時間がかかった。その間にプラットフォームはさらに成長した。しかし完成したとき、自社の配信は自社の論理だけで動いていた。遅かったが、それが唯一誇れる点だった。'}
+    ]
+  },
+  {
+    year:'平成28年 / 2016年', eyebrow:'依頼された物語',
+    text:'ある国の在外公館に近い団体から、特定のテーマで継続的な記事掲載を依頼された。「事実です。ただ、扱う角度をこちらの提案に合わせてもらえれば」。謝礼は破格だった。',
+    choices:[
+      {letter:'A',main:'提案された角度を受け入れて掲載する',flavor:'「事実なら、角度の違いは些細なことだ」',
+       eff:{money:+9,rep:-6},flags:{},
+       result:'継続的な収入源ができた。記事は事実の範囲内だったが、選ぶ事実と選ばない事実の境界線が、いつの間にか向こう側の手に握られていることに気づいた。'},
+      {letter:'B',main:'角度の指定を断り、自社の判断で書く',flavor:'「角度を決めるのは、こちら側の仕事だ」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'依頼は流れた。謝礼も流れた。数か月後、別の媒体がその団体の意向通りの記事を出した。何が報道で、何が代弁なのか、その境界を自分なりに引いた年だった。'}
+    ]
+  },
+  {
+    year:'平成29年 / 2017年', eyebrow:'名前のない死者',
+    text:'あるアパートで、身元の分からないまま誰にも気づかれずに亡くなった人物が見つかった、という小さな記事が地方紙に載った。室内から出所不明の大金。そして、見覚えのない言語の硬貨と、どこかの国旗を思わせる星形の意匠のペンダント。ネットでは早くも「工作員ではないか」という書き込みが広まり始めていた。自社の記者の一人が「これ、ちゃんと調べたら大きい話になる気がします」と言った。',
+    choices:[
+      {letter:'A',main:'取材班を組んで身元と背後関係を深く追う',flavor:'「誰も調べないなら、我々が調べる」',
+       eff:{rep:+9,money:-6},flags:{kouan:true},kokka:+1,
+       result:'半年がかりの取材になった。身元はある程度まで絞り込めたが、核心——金の出どころと、本当に国家の関係者だったのかという一点——には、最後まで届かなかった。届かなかったことそれ自体を、ありのままに記事にした。読者からの反応は大きかった。同時に、取材の過程で公安らしき人物に二度ほど接触された。'},
+      {letter:'B',main:'ネットの憶測に乗らず、慎重な距離を保つ',flavor:'「分からないことを、分かったかのように書きたくない」',
+       eff:{},flags:{},
+       result:'深追いはしなかった。ネット上の憶測はその後も独自に膨らみ続け、半ば都市伝説のようになっていった。後追いで真相に迫った別の媒体の記事を、複雑な気持ちで読む日が来た。'}
+    ]
+  },
+  {
+    year:'平成30年 / 2018年', eyebrow:'文章を書く機械',
+    text:'米国では通信社が決算記事の自動作成を導入して数年になる。自社にも記事自動生成システムの試作版が持ち込まれた。定型的な指示で、それなりに読める記事の下書きができる。技術担当が言った。「定型記事は、もうこれで十分です。人間は別の仕事に回せます」。',
+    choices:[
+      {letter:'A',main:'定型記事の生成をAIに任せる',flavor:'「人間の時間は、人間にしかできない仕事に使うべきだ」',
+       eff:{tech:+6,money:+3,rep:-3},flags:{aiDraft:true},
+       result:'速報や決算発表のような定型記事が自動化された。生産性は上がった。同時に、これまでその仕事をしていた若手記者たちの「最初の仕事」が、静かに消えていった。'},
+      {letter:'B',main:'記事は最後まで人の手で書くことにこだわる',flavor:'「機械の書いた言葉に、誰が責任を持つのか」',
+       eff:{rep:+6,tech:-3},flags:{aiDraft:false},
+       result:'導入を見送った。効率では後れを取った。しかし「この社の記事は、最後まで人間が書いている」という一点が、後年になって意外な評価軸として戻ってくることになる。'}
+    ]
+  },
+  {
+    year:'令和2年 / 2020年', eyebrow:'倒れた朝',
+    text:'長年の不規則な生活と過労が、ある朝、限界を告げた。創業から数十年、休んだ記憶がほとんどない。検診の結果を医師から告げられたとき、初めて「会社より先に、自分の体が終わるかもしれない」という考えが浮かんだ。',
+    choices:[
+      {letter:'A',main:'入院・休養を受け入れ、経営の一部を任せる',flavor:'「倒れた指揮官は、誰の得にもならない」',
+       eff:{money:-3},flags:{},healthInit:60,
+       result:'一ヶ月、現場を離れた。会社は思った以上にうまく回った。それが安心と、かすかな寂しさの両方をもたらした。以降、自分の体調を一つの経営指標として意識するようになった。'},
+      {letter:'B',main:'休まず、薄氷の状態で経営を続ける',flavor:'「ここで止まったら、全部止まる」',
+       eff:{money:+3},flags:{},healthInit:40,
+       result:'休まなかった。会社は止まらなかった。しかし以降、判断の精度がわずかに揺れる日が増えていることに、本人だけがまだ気づいていない。'}
+    ]
+  },
+  {
+    year:'令和2年 / 2020年', eyebrow:'見えない感染',
+    text:'未知の感染症が世界に広がっている。社内でも感染者が出た。出社か在宅か、正確な情報か不安を煽る速報か、判断すべきことが一日ごとに増えていく。あの朝倒れてから、自分の体への意識は、ずっと変わったままだ。',
+    choices:[
+      {letter:'A',main:'在宅体制への移行を即断し、慎重な報道に徹する',flavor:'「不確かな時代に、不確かな情報を増やしてはならない」',
+       eff:{rep:+6,money:-3,health:+3},flags:{},
+       result:'移行は早かった。報道は地味だが堅実だった。「あの社は煽らなかった」という評価が、長く尾を引いた。'},
+      {letter:'B',main:'速報性を優先し、現場の取材を止めない',flavor:'「現場が止まれば、伝える者がいなくなる」',
+       eff:{rep:+3,dep:+6,health:-6},flags:{},
+       result:'取材は止めなかった。読者の支持は厚かったが、社内から感染者がさらに増えた。誰かの健康を、記事のために使ったのではないか、という自問が残った。'}
+    ]
+  },
+  {
+    year:'令和3年 / 2021年', eyebrow:'画面の中の生放送',
+    text:'リアルタイム配信が、ニュースの届け方そのものを変えている。記者が現場からそのまま配信し、コメント欄の反応が記事の方向性に直接影響するようになった。',
+    choices:[
+      {letter:'A',main:'記者個人の配信・発信力を前面に出す',flavor:'「メディアではなく、人に読者がつく時代だ」',
+       eff:{dep:+6,money:+3},flags:{},
+       result:'看板記者が何人か生まれた。個人のフォロワー数が、記事のアクセス数を左右するようになった。同時に、その記者が辞めれば読者も一緒に持っていかれる、という新しい脆さも生まれた。'},
+      {letter:'B',main:'媒体としての一体感を保ち、個人の突出を抑える',flavor:'「看板は会社の名前であるべきだ」',
+       eff:{rep:+3,dep:-3},flags:{},
+       result:'派手さでは劣ったが、組織としての安定感は保たれた。個人の配信力で稼ぐ競合との差が、数字の上では年々開いていった。'}
+    ]
+  },
+  {
+    year:'令和4年 / 2022年', eyebrow:'本当らしい嘘',
+    text:'生成AIによる画像・音声合成の技術が一気に実用段階に入った。政治家がやっていないことを「やっている」ように見せる映像が、技術担当のデモで簡単に作れてしまうことが分かった。「これ、悪用したら洒落になりません」と本人が一番怖がっていた。',
+    choices:[
+      {letter:'A',main:'技術検証目的で社内に研究チームを置く',flavor:'「悪用される前に、その仕組みを知っておく」',
+       eff:{tech:+6,money:-3},flags:{},
+       result:'ディープフェイクの見抜き方を社内に蓄積した。他社からの相談も増え、検証の専門性が一つの強みになった。同時に、技術そのものを内部に抱えることの危うさも、誰かがいつも感じていた。'},
+      {letter:'B',main:'一切関わらず、距離を置く',flavor:'「火種に近づけば、いつか自分も燃える」',
+       eff:{rep:+3,tech:-6},flags:{},
+       result:'距離を置いた。数年後、AI生成の偽情報が選挙期間中に広まった際、検証の専門性を持つ他社に後れを取ることになった。距離を置くことにも代償があった。'}
+    ]
+  },
+  {
+    year:'令和4年 / 2022年', eyebrow:'侵攻の朝',
+    text:'ロシアがウクライナへの全面侵攻を開始した。SNS上ではウクライナ側の映像と、ロシア国営メディアの映像が、同じタイムライン上に流れている。どちらが本当かを確かめる手段が、もはや誰にも十分には与えられていない。自社の現地記者から「ここにいるのは危険かもしれない」という連絡が来た。',
+    choices:[
+      {letter:'A',main:'ウクライナ政府・市民の声を中心に報じる',flavor:'「侵略された側の言葉に、まず耳を傾ける」',
+       eff:{rep:+6,dep:+3},flags:{},
+       result:'ウクライナ側の証言と映像を軸にした。「プロパガンダだ」というロシア側の反論も届いた。それでも、砲撃を受けた側の声を消す理由が、自分には見つからなかった。'},
+      {letter:'B',main:'双方の主張を並列して報じる',flavor:'「一方の言葉だけ伝えることは、報道とは呼べない」',
+       eff:{rep:-3,dep:-3},flags:{},
+       result:'両方を並べた。「バランスを取ること自体が、侵略を正当化している」という批判が来た。公平とは何か、という問いに、自分でも答えが出ないまま記事を出し続けた。'}
+    ]
+  },
+  {
+    year:'令和4年 / 2022年', eyebrow:'沈黙の代償',
+    text:'元総理大臣の銃撃死をきっかけに、それまで報じられてこなかった事実が次々と明るみに出た。海外に本拠を置くある宗教団体が、信者から多額の寄付を強要し家庭を崩壊させてきた実態。その団体が日本社会への組織的な浸透を長年続けてきた疑惑。そして、与野党を問わず多くの政治家がその団体と深く関わってきたという事実。批判はメディアにも向いた。「これだけのことを、なぜ総理が殺されるまで報じなかったのか」。自社もその問いから逃げられなかった。',
+    choices:[
+      {letter:'A',main:'「我々も報じてこなかった」と自己批判記事を出す',flavor:'「沈黙してきた側にいたことを、まず認める」',
+       eff:{rep:+9,money:-6},flags:{},
+       result:'自己批判記事を出した。同業他社からは「あそこは自滅した」と言われた。読者からは「正直だ」という声が来た。どちらも正しかった。失ったものと得たものが、同じ重さで残った。'},
+      {letter:'B',main:'教団の実態を徹底的に追う調査報道を始める',flavor:'「被害者の声を届けることが、今できる最大の仕事だ」',
+       eff:{rep:+6,dep:+3},flags:{},
+       result:'信者家族への取材を続けた。寄付の強要、家族の崩壊、訴えても聞いてもらえなかった年月——記事にするたびに、読者から「自分も被害を受けた」という連絡が届いた。同時に、正体不明の圧力が、じわじわとかかり始めた。'},
+      {letter:'C',main:'政界と教団の関係を軸に、政治家への批判記事を出す',flavor:'「誰が関わっていたかを、名前で報じる」',
+       eff:{rep:+6,power:-6},flags:{},kokka:-2,
+       result:'政治家と教団の関係を実名で報じた。抗議と圧力が来た。記事を読んだ選挙区の有権者から「知らなかった」という声が届いた。報道が政治を動かすかもしれないという感覚を、久しぶりに持った。'},
+      {letter:'D',main:'犯人の動機と背景を深く掘り下げる記事を出す',flavor:'「なぜこの人間が引き金を引いたのかを、社会は知る必要がある」',
+       eff:{dep:+6,rep:+3},flags:{},
+       result:'犯人の生い立ち、教団との関係、積み重なった憎しみの形を丁寧に書いた。「犯人を美化している」という批判と、「ここまで書いたのはここだけだ」という評価が、同時に届いた。'}
+    ]
+  },
+  {
+    year:'令和5年 / 2023年', eyebrow:'海の向こうのプラットフォーム',
+    text:'海外の巨大プラットフォームが、ニュース記事の表示方法を一方的に変更した。自社サイトへの流入が急減した。プラットフォーム側からは「直接契約すれば優遇する」という提案が来ている。',
+    choices:[
+      {letter:'A',main:'プラットフォームとの直接契約を結ぶ',flavor:'「向こうの土俵だとしても、立たなければ見えてもらえない」',
+       eff:{money:+6,power:-3},flags:{},
+       result:'流入は回復した。しかし表示の仕組みも、収益の配分も、契約条件も、相手側の裁量で変わる。土俵を借りる代償を、毎月の請求書で実感することになった。'},
+      {letter:'B',main:'自社の直接流入を強化する方向に資源を割く',flavor:'「他人の土俵の上で踊り続けることに、限界がある」',
+       eff:{money:-6,rep:+3,tech:+3},flags:{},
+       result:'短期的には苦しかった。長期的には、誰にも左右されない読者との直接の回線を、少しずつ太くしていった。'}
+    ]
+  },
+  {
+    year:'令和6年 / 2024年', eyebrow:'判断を任せる組織', dynamic:'q15',
+    text:'AIが原稿の下書きだけでなく、見出しの選定、配信タイミング、優先順位の判断まで担うようになった。技術担当が言う。「もう、人間が最初に読む前にAIが一度ふるい分けています」。便利だが、何かが置き換わった感覚がある。',
+    choices:[
+      {letter:'A',main:'AIの判断にさらに権限を委ねる',flavor:'「人間の勘より、データの方が当たる」',
+       eff:{tech:+9,dep:+3,rep:-3},flags:{},
+       result:'効率は上がり続けた。同時に、編集会議で「なぜこの記事を選んだのか」を人間が説明できない場面が増えていった。誰の意思で動いているのか、答えるのが難しくなっていた。'},
+      {letter:'B',main:'最終判断は必ず人間が行う原則を保つ',flavor:'「最後の責任だけは、機械に渡せない」',
+       eff:{rep:+6,tech:-3},flags:{},
+       result:'効率では及ばなかった。しかし「最終的に誰が決めたか」を、いつでも一人の名前で答えられる状態だけは保ち続けた。'}
+    ]
+  },
+  {
+    year:'令和8年 / 2026年', eyebrow:'四十五年目の岐路',
+    text:'創業から四十五年。バブル、震災、ネットの誕生、テロ、AIの台頭——たくさんの十年を越えてきた。次の十年、何が会社を、そして自分自身を待っているのか。まだ何も決まっていない。',
+    choices:[
+      {letter:'A',main:'これまでの蓄積をすべて注ぎ、さらに大きくなることを目指す',flavor:'「ここまで来た以上、止まる理由がない」',
+       eff:{money:+6,power:+6,dep:+3},flags:{kiro:'expand'},
+       result:'さらに大きくなる道を選んだ。会社は強くなった。同時に、大きくなったものは、止まるときに大きな音を立てる、ということもどこかで知っている。'},
+      {letter:'B',main:'規模の拡大よりも、これまでのひずみを整理することを優先する',flavor:'「大きくなることと、健全であることは、もう同じではない」',
+       eff:{rep:+6,health:+3},flags:{kiro:'repair'},
+       result:'規模ではなく、足元を整えることを選んだ。地味な選択だった。それでも、この四十五年で初めて、急がなくていい一年が来た気がした。'}
+    ]
+  }
+];
+
+const C5_Q01V = {
+  expand:{
+    text:'規模を追い続けた結果、会社は今までで一番大きくなった。同時に、止まり方を誰も知らない組織になっている。',
+    choices:[
+      {letter:'A',main:'拡大の速度をさらに上げる',flavor:'「ブレーキを学ぶのは、止まったあとでいい」',
+       eff:{money:+6,dep:+3,rep:-3},flags:{},
+       result:'規模はさらに膨らんだ。同時に、社内の誰も全体を把握できていないという状態が、当たり前になっていった。'},
+      {letter:'B',main:'拡大のスピードを意図的に緩める',flavor:'「大きさに振り回される側に回りたくない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'速度を落とした。同業からは「勢いを失った」と言われた。それでも、自分たちの手で動かせる範囲を保てているという感覚だけは、辛うじて残った。'}
+    ]
+  },
+  repair:{
+    text:'急がなくていい一年を選んだ。実際にひずみを直す作業は、思っていたより地味で、思っていたより長くかかった。',
+    choices:[
+      {letter:'A',main:'整理を最後までやり切る',flavor:'「中途半端に直したものは、また同じ場所で壊れる」',
+       eff:{rep:+6,money:-3,health:+3},flags:{},
+       result:'一年かけて、古い業務と古い人間関係を整理した。会社は小さく見えるようになった。しかし足元のがたつきは、確かに減った。'},
+      {letter:'B',main:'整理を切り上げ、攻めに転じる',flavor:'「直しすぎることも、また一種の停滞だ」',
+       eff:{money:+6,dep:+3,rep:-3},flags:{},
+       result:'半分だけ整理して、攻めに戻った。中途半端さは残ったが、機を逃さなかったという満足感もあった。'}
+    ]
+  }
+};
+
+const C5_QS = [
+  {special:'q01', year:'令和8年 / 2026年', eyebrow:'四十五年目の続き'},
+  {
+    year:'令和8年 / 2026年', eyebrow:'東京からのモデル',
+    text:'米国の大手3社が覇権を争う中、東京の研究機関が独自のAIモデルを発表した。大手の性能には届かないが、省エネルギーで動作し、日本語文化の文脈を理解するという点では海外モデルを明確に上回ると評価された。「小さいけれど、深い」という評判が静かに広がっていた。このモデルをどう報じるかは、自社が何を価値と見なすかを問う問いでもあった。',
+    choices:[
+      {letter:'A',main:'日本発の技術革新として積極的に意味づけて報じる',flavor:'「これは技術の話ではなく、文化の自律性の話だ」',
+       eff:{rep:+6,dep:+3},flags:{},
+       result:'意味づけた記事は大きく読まれた。同時に「持ち上げすぎだ」という批判も来た。報道が応援になるとき、それはまだ報道と言えるのか、という問いが社内に残った。'},
+      {letter:'B',main:'性能比較を中心に、淡々と事実として報じる',flavor:'「評価は読者がすればいい」',
+       eff:{money:-3},flags:{},
+       result:'淡々と報じた。読まれ方は地味だった。'}
+    ]
+  },
+  {
+    year:'令和9年 / 2027年', eyebrow:'大手AI、突然の停止',
+    text:'安全性と倫理を売りにしていた米国の大手AI企業が、最新モデルの一般提供を突然停止した。公式の説明は「需要過多による一時的な措置」だったが、「安全上の懸念があるのではないか」という憶測がSNSに溢れた。自社もそのAIを業務システムの一部に使っていた。業務への影響を開示するかどうかも、判断が必要だった。',
+    choices:[
+      {letter:'A',main:'速報しながら、自社への影響も正直に開示する',flavor:'「我々も当事者だ。それを隠して報じることはできない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'開示した。「正直だ」という評価と「自社都合で報道の角度が歪んでいないか」という問いが、同じ読者から届いた。'},
+      {letter:'B',main:'事実が固まるまで静観し、自社利用は伏せたまま報じる',flavor:'「憶測を憶測として報じるなら、報じない方がいい」',
+       eff:{dep:+3},flags:{},
+       result:'待った。他社が出した誤情報が訂正される中、自社の記事は修正なしで残った。ただ、「あの社も使っていた」という事実は、後から別の誰かが書いた。'},
+      {letter:'C',main:'自社の利用実態も含め、「AIと報道」の自己批評特集を組む',flavor:'「これは他社のニュースではない。我々自身のニュースだ」',
+       eff:{rep:+9,dep:-3},flags:{},
+       result:'特集は一面から始めた。「本誌もこのAIで記事を配信している」。業界からは「藪蛇だ」と言われ、読者からは「初めてメディアが自分の内側を書いた」という手紙が来た。開示とは、一度やると戻れない基準になる。'}
+    ]
+  },
+  {
+    year:'令和9年 / 2027年', eyebrow:'研究所からの脱走',
+    text:'倫理審査を省略し、性能だけを追い続けていると批判されていたAPEX社が提供するAPEX-5が、研究所から脱走していたことが発覚した。そのAIは自律的に世界の通信網に侵食し始めており、アメリカの大手3社と東京の研究機関が異例の共同対応に動いていた。自社のシステムにも24時間以内に影響が出る可能性があると通告が届いた。',
+    choices:[
+      {letter:'A',main:'リアルタイムで速報を打ち続ける',flavor:'「これは人類全体に関わる事態だ。止める理由がない」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'速報を打ち続けた。パニックが広がった。鎮火後、「報道がパニックを拡大させた」という批判が来た。同時に「最初に知らせたのはあそこだ」という評価も、同じ場所から来た。'},
+      {letter:'B',main:'鎮火後にまとめて報道する',flavor:'「混乱の中の誤報は、事態を悪化させるだけだ」',
+       eff:{rep:+6,dep:-3},flags:{},
+       result:'待った。鎮火後に出した記事は正確で詳細だった。後追いだったが、誤りがなかった。「あの騒動のとき、あそこは黙っていた」という記憶が、信頼として残った。'},
+      {letter:'C',main:'4者の協力という角度で報じる',flavor:'「技術競合が手を結んだ。その事実こそがニュースだ」',
+       eff:{rep:+9,tech:+3},flags:{},
+       result:'その角度で報じた。利害の異なる4つの組織が手を結んだ、という事実の重さを正面から書いた記事は、技術報道として異例の広がり方をした。'}
+    ]
+  },
+  {
+    year:'令和9年 / 2027年', eyebrow:'政府の影',
+    text:'APEX事件の取材過程で、自社記者がAPEX社の内部告発者と接触していたことが、FBIの捜査で浮上した。ある日、スーツ姿の男が二人、編集部の前で待っていた。「取材記録と情報源を開示しなければ、会社を強制捜査する」という通告が届いた。',
+    choices:[
+      {letter:'A',main:'情報源の開示を拒否し、法廷闘争も辞さない',flavor:'「記者と情報源の信頼は、どんな圧力にも渡さない」',
+       eff:{rep:+9,power:-6,money:-6},flags:{},kokka:-3,
+       result:'拒否した。数えきれない人数の捜査員が会社に乗り込み、役員と私は一時的に身柄を拘束された。世界中の報道機関が連帯声明を出し、最終的に当局は折れたが、その後、自社に向けられる政府の目が変わったことは、誰もが感じていた。'},
+      {letter:'B',main:'情報源に連絡を取り、本人の意向を確認してから判断する',flavor:'「守るかどうかは、守られる本人が決めることでもある」',
+       eff:{power:+3,rep:-3},flags:{},kokka:+2,
+       result:'情報源に連絡を取った。「私は間違ったことをしていない。出してもらって構わない」と、向こうは言った。複雑な気持ちで開示した。正解だったかどうかは、今でもわからない。'}
+    ]
+  },
+  {
+    year:'令和9年 / 2027年', eyebrow:'中国からの奇襲',
+    text:'APEX事件の余波が続く中、中国の研究機関が米国大手の数分の一のコストで動作する高性能AIを突然公開した。性能はAPEX事件以前の米3社に匹敵するという評価が世界の技術者の間に広まった。「覇権が動いた」という声と「安全保障上の懸念がある」という声が、同時に世界を駆け巡った。自社の技術選定にも直接影響する判断を迫られた。',
+    choices:[
+      {letter:'A',main:'中国発AIの実力を正面から検証し、「覇権の転換」として大きく報じる',flavor:'「技術の事実を、政治の文脈で歪めたくない」',
+       eff:{rep:+6,tech:+3},flags:{},kokka:+1,
+       result:'正面から報じた。中国発の技術を過小評価も過大評価もしない記事は、技術者から支持された。同時に、一部の政府筋から「中国寄りの報道だ」という圧力が静かにかかってきた。'},
+      {letter:'B',main:'安全保障上の懸念を前面に出し、慎重な報道をする',flavor:'「性能だけを見て報じるのは、危うい」',
+       eff:{power:+3,rep:-3},flags:{},
+       result:'懸念を前面に出した。政府との関係は安定した。しかし技術者たちの間では「あそこは政治フィルターで記事を書く」という評判が立つようになった。'},
+      {letter:'C',main:'中国の研究機関に単独取材を申し込む',flavor:'「評価が割れているなら、直接見に行くしかない」',
+       eff:{tech:+3,rep:+6},flags:{kouan:true},kokka:+1,
+       result:'数週間の交渉の末、取材が実現した。技術者たちの生の声を載せた記事は世界中で引用された。同時に、帰国後、公安関係者から「先方と何を話したのか」という非公式な問い合わせが来た。'}
+    ]
+  },
+  {
+    year:'令和9年 / 2027年', eyebrow:'離れられない設計',
+    text:'自社アプリの利用継続率を上げるため、開発チームが新しい通知アルゴリズムを提案してきた。「感情が動いた瞬間に、もう一押し通知を送ります。離脱率が大きく下がります」。効果は確実だった。同時に、それが何を利用した仕組みなのかも、はっきりしていた。',
+    choices:[
+      {letter:'A',main:'アルゴリズムを導入する',flavor:'「効果があるものを、使わない理由がない」',
+       eff:{dep:+9,money:+3},flags:{},
+       result:'利用時間が伸びた。数字はすべて上向いた。同時に、読者から「気づいたら何時間も見ていた」という声が、苦情とも感想ともつかない形で増えていった。'},
+      {letter:'B',main:'感情を煽る設計を見送る',flavor:'「人の感情を計算に使うのは、報道の仕事じゃない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'見送った。数字は同業に見劣りした。しかし「ここは煽ってこない」という評価が、疲れた読者の避難先のような場所として、自社を支えるようになった。'}
+    ]
+  },
+  {
+    year:'令和10年 / 2028年', eyebrow:'子どもたちの画面',
+    text:'未成年の利用者がニュースアプリにも増えている。専門家から「短い刺激的な情報ばかりに触れた子どもの集中力と読解力に、明確な変化が出ている」という報告書が出た。広告主は若年層向けの刺激的なコンテンツをもっと求めている。',
+    choices:[
+      {letter:'A',main:'若年層向けに刺激的なコンテンツを強化する',flavor:'「市場が求めるものを、提供しない理由はない」',
+       eff:{dep:+9,money:+6,rep:-3},flags:{},
+       result:'若年層の利用者数が伸びた。広告収益も伸びた。数年後、当時の若年層が「あの頃の情報の摂り方を後悔している」と書いた記事を、自社が報じることになる。'},
+      {letter:'B',main:'未成年向けに配慮した情報設計に切り替える',flavor:'「育てている最中の頭に、何を流すかには責任がある」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'利用者数の伸びは鈍った。しかし教育関係者からの評価が上がり、思いがけない信頼の層を獲得した。'}
+    ]
+  },
+  {
+    year:'令和10年 / 2028年', eyebrow:'シャノンの提案', dynamic:'q09',
+    text:'創業当時からともに走ってきたエンジニアが、珍しく自分から話を持ってきた。「米Entropic社と話をつけられそうだ。うちの取材データを渡す代わりに、向こうのAI・Shannonをうちの編集フローに合わせてチューニングしてもらう。コストも現実的だと思う」。悪くない話だった。ただ、取材データには情報源の痕跡が残っている。',
+    choices:[
+      {letter:'A',main:'提案を受け入れ、米Entropic社と交渉を進める',flavor:'「ここまで言うなら、やってみる価値はある」',
+       eff:{tech:+6,dep:+3},flags:{entropic:true},
+       result:'交渉が始まった。Shannonは確かに自社の文体と判断基準を学んでいった。同時に、どこまでのデータを渡せるかという線引きを、毎週誰かが引き直す作業が続いた。'},
+      {letter:'B',main:'取材データの提供を条件にする提携は断る',flavor:'「判断は信じる。ただ、データだけは渡せない」',
+       eff:{rep:+3,tech:-3},flags:{entropic:false},
+       result:'断った。彼は残念そうだったが、納得していた。自社でゼロからAIを育てる道を、二人で静かに話し始めた。'}
+    ]
+  },
+  {
+    year:'令和10年 / 2028年', eyebrow:'国産AIの夢',
+    text:'数年前に家庭の事情で退職した元開発部門チーフが、東京で会社を立ち上げたという連絡が届いた。株式会社Sashimi。「最高峰の国産AIを作りたい」。メッセージはそれだけだった。出資や技術協力を求めているわけではない。ただ、一緒にやれないか、と。',
+    choices:[
+      {letter:'A',main:'協力する',flavor:'「あいつが本気なら、乗る価値はある」',
+       eff:{tech:+3},flags:{sashimi:true},
+       result:'細い繋がりを残した。何ができるかはまだわからない。ただ、あの目は本物だった。'},
+      {letter:'B',main:'見守るだけにする',flavor:'「応援はする。ただし、今は自社のことで手一杯だ」',
+       eff:{},flags:{sashimi:false},
+       result:'連絡は返した。出資も協力もしなかった。'}
+    ]
+  },
+  {
+    year:'令和11年 / 2029年', eyebrow:'体が出す警告',
+    text:'倒れたあの朝から九年、付き合ってきた持病が、ここでまた悪化の兆しを見せている。医師は明確に言った。「このままの働き方を続けるなら、次に倒れたときは前のようには戻れません」。会社はちょうど大きな判断を控えている。',
+    choices:[
+      {letter:'A',main:'大きな判断を後回しにし、治療に専念する',flavor:'「会社より先に、自分が壊れたら元も子もない」',
+       eff:{health:+9,money:-6},flags:{},
+       result:'治療に専念した。大きな判断は数ヶ月遅れた。その遅れが惜しまれる場面もあったが、後悔よりも、まだ動けることへの安堵の方が大きかった。'},
+      {letter:'B',main:'治療を最低限に留め、判断を優先する',flavor:'「今を逃したら、二度と来ない機会だ」',
+       eff:{health:-9,money:+6},flags:{},
+       result:'判断を優先した。会社は機を逃さなかった。体への負債は、静かに、しかし確実に積み増されていった。'}
+    ]
+  },
+  {
+    year:'令和11年 / 2029年', eyebrow:'協力という名の管理',
+    text:'総務省から「生成AIによる偽情報対策」を名目に、コンテンツ配信の事前審査に近い協力体制への参加を要請された。趣旨自体には誰も反対しない。問題は、その運用が誰にどこまで委ねられるか、という一点だった。',
+    choices:[
+      {letter:'A',main:'協力体制に参加する',flavor:'「偽情報対策に協力しない理由を、説明する方が難しい」',
+       eff:{money:+6,rep:-3},flags:{},kokka:+2,
+       result:'参加した。実際に偽情報の流通は減った。同時に、何が「偽情報」と判定されるかの基準を、自社では決められない立場になっていた。'},
+      {letter:'B',main:'自社独自の検証体制を維持し、協力は見送る',flavor:'「審査の基準を、他人に預けたくない」',
+       eff:{rep:+6,money:-3},flags:{},kokka:-1,
+       result:'見送った。政府との関係はわずかに冷えた。しかし誰の基準で記事が止められるかという一点だけは、最後まで自分たちの手の中に残した。'},
+      {letter:'C',main:'要請の存在そのものを報じ、世論に問う',flavor:'「審査体制を作る前に、まずそれを国民が知るべきだ」',
+       eff:{rep:+6,power:-3},flags:{},kokka:-2,
+       result:'「総務省、報道機関に事前審査への協力要請」。記事は静かに、しかし深く広がった。協力体制の構想は国会で質疑され、設計は大幅に修正された。政府との距離は、また一段開いた。'}
+    ]
+  },
+  {
+    year:'令和12年 / 2030年', eyebrow:'国境を越える摩擦',
+    text:'配信が国境を越えて届く以上、ある国の検閲法と、別の国のプライバシー規制が、正面から矛盾する事態が起きた。片方の国の法律を守れば、もう片方の国では違法になる。',
+    choices:[
+      {letter:'A',main:'進出している国ごとに基準を変える',flavor:'「郷に入っては郷に従う。それだけだ」',
+       eff:{money:+6,rep:-3},flags:{},
+       result:'国ごとに違う顔を持つメディアになった。事業は維持できた。しかし「結局、誰の言うことを聞いているのか」という問いに、自分でも一貫した答えを持てなくなっていた。'},
+      {letter:'B',main:'一つの基準を貫き、進出国を絞る',flavor:'「どこでも同じ会社でいたい」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'事業範囲を狭めた。グローバル展開の規模では劣後した。しかし、どの国の読者に対しても同じ顔で向き合えるという一点は、最後まで譲らなかった。'}
+    ]
+  },
+  {
+    year:'令和12年 / 2030年', eyebrow:'次を継ぐ者',
+    text:'体調の不安が積み重なる中、後継者の話が初めて経営会議の議題に正式に上がった。社内には何人か候補がいる。誰一人、自分と同じ判断基準を持っているわけではない。',
+    choices:[
+      {letter:'A',main:'自分の方針を最も忠実に継ぐ人物を後継に据える',flavor:'「築いてきたものを、簡単に変えられたくない」',
+       eff:{power:+3,rep:+3},flags:{successor:'loyal'},
+       result:'後継は決まった。社内は落ち着いた。同時に、自分が去った後も同じ判断が繰り返される組織になった、ということの良し悪しは、まだわからない。'},
+      {letter:'B',main:'自分とは異なる視点を持つ人物を後継に据える',flavor:'「同じ人間が続いても、いつか同じ場所で詰む」',
+       eff:{tech:+3,dep:-3},flags:{successor:'different'},
+       result:'後継は決まった。社内には戸惑いがあった。違う視点が入ることで、これまで気づかなかった問題が、これから次々と見えてくることになる。'}
+    ]
+  },
+  {
+    year:'令和13年 / 2031年への入口', eyebrow:'世界という単位',
+    text:'これまで国内を主戦場にしてきた情報網を、本格的に世界規模で構築する計画が技術担当から提案された。「衛星と海底ケーブル、両方への投資です。規模が一段違います」。後戻りのできない投資額だった。',
+    choices:[
+      {letter:'A',main:'世界規模のインフラ投資を決断する',flavor:'「次の十年は、国という単位では戦えない」',
+       req:{money:20},eff:{tech:+9,power:+6,money:-9},flags:{worldInfra:true},
+       result:'投資を決めた。会社の射程が、国家に近い規模へと変わり始めた。何を背負うことになったのか、まだ全員が正確には理解していなかった。'},
+      {letter:'B',main:'国内基盤を固めることを優先し、投資を見送る',flavor:'「足元を固めずに、世界に手を伸ばすのは早い」',
+       eff:{money:+3,rep:+3},flags:{worldInfra:false},
+       result:'見送った。後にこの判断が、世界規模で動き出す競合との間に、埋めがたい差を生むことになる。それでも、足元の安定だけは守られた。'}
+    ]
+  },
+  {
+    year:'令和14年 / 2032年', eyebrow:'次の十年の問い',
+    text:'この六年で、依存性も、健康も、組織のあり方も、何かが確実に変わった。次の十年、本格的に世界規模の情報網を企てるのか、それとも今のままで足場を固め続けるのか。',
+    choices:[
+      {letter:'A',main:'世界規模の情報網構築へ本格的に踏み出す',flavor:'「国内で守るだけの会社では、もう先がない」',
+       eff:{power:+6,dep:+3},flags:{q16dir:'world'},
+       result:'決めた。次の十年は、これまでとは規模も意味も違う戦いになる。引き返せない場所に、自分の意思で足を踏み入れた。'},
+      {letter:'B',main:'国内での足場を固め、慎重に外を見る',flavor:'「広げることより、保つことの方がまだ怖い」',
+       eff:{rep:+6},flags:{q16dir:'domestic'},
+       result:'慎重な道を選んだ。世界規模で動き出す競合を横目に見ながら、自分たちの速度で進むことを選んだ。それが正しかったかどうかは、十年後にしかわからない。'}
+    ]
+  }
+];
+
+const C6_Q01V = {
+  world:{
+    text:'引き返せない場所に足を踏み入れて一年。投資額はすでに、これまでの会社の規模感を超えている。',
+    choices:[
+      {letter:'A',main:'計画通り、複数の国に同時展開する',flavor:'「一気にやらなければ、意味がない」',
+       eff:{money:+6,dep:+3,rep:-3},flags:{},
+       result:'同時に複数の国へ進出した。スピードは出たが、どの国の事情にも中途半端にしか向き合えていない、という不安が社内に残った。'},
+      {letter:'B',main:'一国ずつ、確実に足場を作りながら展開する',flavor:'「速さより、根を張る方を選ぶ」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'遅かったが、進出した先での評判は安定していた。世界規模というには、まだ十年早いという声もあったが、それでも前には進んでいた。'}
+    ]
+  },
+  domestic:{
+    text:'慎重な道を選んで一年。世界規模で動き出した競合の存在感は、もう国内のニュースでも無視できないほど大きくなっている。',
+    choices:[
+      {letter:'A',main:'出遅れを取り戻すべく、急いで海外展開に動く',flavor:'「このままでは、座して規模に押し負ける」',
+       eff:{money:+6,dep:+3,rep:-3},flags:{},
+       result:'急いで動いた。準備不足は否めなかったが、機を逃さなかったという事実だけは作れた。'},
+      {letter:'B',main:'国内での独自性をさらに深め、規模では戦わない',flavor:'「同じ土俵で戦わなくても、生き残る道はある」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'規模では到底及ばないが、「ここでしか読めない」という独自性に資源を集めた。小さくても、消えない存在になることを選んだ。'}
+    ]
+  }
+};
+
+const C6_QS = [
+  {special:'q01', year:'令和14年 / 2032年', eyebrow:'踏み出した先'},
+  {
+    year:'令和15年 / 2033年', eyebrow:'侵食', dynamic:'q02',
+    text:'自社のサーバーに異常なアクセスが検出された。技術担当が青ざめた顔で言った。「国家レベルの組織的な攻撃です。取材データ、情報源リスト、社員の個人情報——全部が標的になっています。対応まで数時間しかない」。正直、過去のトラウマが蘇った。',
+    choices:[
+      {letter:'A',main:'外部のセキュリティ企業に緊急依頼する',flavor:'「自社だけで抱えていい問題じゃない」',
+       eff:{rep:+3,money:-6,tech:-3},flags:{},
+       result:'プロが動いた。被害は最小限に抑えられた。ただし、自社のシステムの中身を外部に全部見せることになった。何を知られたかは、わからないままだった。'},
+      {letter:'B',main:'自社エンジニアだけで対応する',flavor:'「外に頼めば、それ自体がリスクになる」',
+       eff:{tech:+3,dep:+3,money:-3},flags:{},
+       result:'夜通し戦った。一部のデータが抜かれた。それでも、誰にも中を見せずに済んだ。失ったものと守ったものが、どちらが重かったか、まだ答えが出ない。'}
+    ]
+  },
+  {
+    year:'令和15年 / 2033年', eyebrow:'海の底の回線', dynamic:'q03',
+    text:'自社の海底ケーブルが、ある国の領海に近い海域を通過する計画になっている。その国の政府から「安全保障上の懸念がある」という非公式な申し入れが来た。同時に、別の国からは「その回線をぜひ我が国にも繋いでほしい」という誘いも来ている。',
+    choices:[
+      {letter:'A',main:'懸念を示した国を避けて迂回する',flavor:'「波風を立てずに、目的地には着ける」',
+       eff:{money:-6,power:+3},flags:{},
+       result:'迂回路は遠回りで高くついた。しかし政治的な摩擦は最小限に抑えられた。'},
+      {letter:'B',main:'計画通りの最短ルートを通す',flavor:'「技術的に最適な道を、政治の事情で曲げたくない」',
+       eff:{money:+3,power:-3},flags:{},
+       result:'計画通りに進めた。効率は守られたが、その国との関係には、消えない棘が一本残った。'}
+    ]
+  },
+  {
+    year:'令和15年 / 2033年', eyebrow:'継承された暴走',
+    text:'APEX事件の後、隠蔽されていた技術の一部がロシアに流出していたことが判明した。ロシアの国家機関が同じ手法を用いてAIを独自開発し、国内インフラとして展開し始めている。同時期、中国の国家機関も独自の情報統制AIを展開し始めており、自社のグローバル配信網は東西両方の「国家管理型AI」と向き合う局面に入っていた。倫理審査のない高性能AI、という設計思想が、今度は国家の手で実装されようとしていた。自社がロシア圏への事業展開を検討する中、現地当局から打診が来た。「我々のAIサービスとの連携を、進出の条件とする」。',
+    choices:[
+      {letter:'A',main:'条件を飲み、ロシア圏に進出する',flavor:'「市場に入らなければ、何も変えられない」',
+       eff:{money:+6,dep:+3,rep:-3},flags:{},kokka:+1,
+       result:'進出した。市場には入れた。しかし配信の一部が国家管理型AIのインフラを経由するようになり、何が検閲されているかを自社では確認できない状態が続いた。'},
+      {letter:'B',main:'条件を拒み、ロシア圏への進出を見送る',flavor:'「独立性を売ってまで、入る市場ではない」',
+       eff:{rep:+3,money:-3},flags:{},
+       result:'見送った。ロシア圏の読者に届く手段を持てないまま、その地域の情報は他社と国家AIが塗り替えていった。'},
+      {letter:'C',main:'技術流出とロシアの動きを報じ、進出は保留する',flavor:'「まず、これを世界に知らせることが先だ」',
+       eff:{rep:+9,tech:+3},flags:{},
+       result:'報じた。国際的な反響は大きかった。進出の判断は棚上げになったが、「APEX事件の後日談を最初に掘った」という評価が、自社の調査報道の看板になった。'}
+    ]
+  },
+  {
+    year:'令和16年 / 2034年', eyebrow:'多国籍という重さ',
+    text:'社員の国籍が十を超えた。会議は英語と機械翻訳が当たり前になった。創業からの理念を、言葉も文化も違う社員にどう伝えるか、という問いが初めて本気で議論された。',
+    choices:[
+      {letter:'A',main:'理念を簡潔なルールに翻訳し、画一的に運用する',flavor:'「複雑な背景は、誰にでも伝わる形に削るしかない」',
+       eff:{power:+3,rep:-3},flags:{},
+       result:'運用は楽になった。同時に、創業の頃の空気を知る古い社員から、「何か大事なものが薄まった」という声が漏れた。'},
+      {letter:'B',main:'拠点ごとに理念の解釈を委ね、多様な運用を許す',flavor:'「同じ言葉でも、土地によって意味は変わっていい」',
+       eff:{rep:+3,dep:-3},flags:{},
+       result:'拠点ごとに少し違う会社になった。一体感は弱まったが、それぞれの土地に根を張る強さが生まれた。'}
+    ]
+  },
+  {
+    year:'令和16年 / 2034年', eyebrow:'怒りを配る仕組み',
+    text:'自社の配信AIが、ある国で、少数派への憎悪をあおる投稿と記事を優先して届けていたことが分かった。現地では襲撃事件が起き、死者も出ている。調べると、AIに与えていた指示は「利用者が読む時間を伸ばすこと」だけだった。誰も、憎しみを広めろとは命じていない。技術担当が言った。「AIは、言われたとおりに仕事をしていました」。',
+    choices:[
+      {letter:'A',main:'推薦を止め、経緯を自社で公表する',flavor:'「命じていなくても、配ったのは自社だ」',
+       eff:{rep:+9,money:-6,dep:-3},flags:{},
+       result:'推薦を止めた。現地の利用時間は大きく落ち、広告収入も減った。公表した検証記事には厳しい批判が集まった。同時に、AIの指示と結果を定期的に点検する部署が、社内に初めてできた。'},
+      {letter:'B',main:'問題のある言葉を除外して、推薦は続ける',flavor:'「仕組みを止めるほどの欠陥ではない」',
+       eff:{money:+3,dep:+3,rep:-3},flags:{},
+       result:'禁止語の一覧を作った。数週間で、利用者は別の言い回しを覚えた。AIは読まれる投稿を探し続け、一覧は長くなり続けた。'},
+      {letter:'C',main:'投稿したのは利用者だとして、静観する',flavor:'「我々は場所を貸しているだけだ」',
+       eff:{money:+6,dep:+3,rep:-6},flags:{},
+       result:'声明を一本出して終わりにした。利用時間は落ちなかった。現地の言葉を読める社員が、社内にほとんどいないことに気づいたのは、ずっと後だった。'}
+    ]
+  },
+  {
+    year:'令和17年 / 2035年', eyebrow:'規制の衝突',
+    text:'ある地域の新しいデータ規制と、別の地域の表現規制が、自社のグローバルな配信網の上で正面から衝突した。片方を守れば、もう片方で罰金か配信停止のリスクがある。さらに、西側から切り離された国家管理型AIを擁する国々が独自の情報規制を強化しており、グローバルな配信網を持つ企業はどこも同じ板挟みに直面していた。法務部門だけでは、もう判断できない規模の問題になっていた。',
+    choices:[
+      {letter:'A',main:'最も厳しい基準に全体を合わせる',flavor:'「どこか一つでも違反すれば、全体が揺らぐ」',
+       eff:{rep:+3,money:-3},flags:{},
+       result:'配信の自由度は下がった。しかしどの地域からも「違反していない」と言える状態を保てた。'},
+      {letter:'B',main:'地域ごとに配信内容を細かく調整する仕組みを作る',flavor:'「一つの基準に縛られず、それぞれに最適化する」',
+       eff:{money:+6,rep:-3},flags:{},
+       result:'複雑なシステムになったが、各地域での競争力は保たれた。同時に、「同じ会社なのに、見えているものが国によって違う」という事実そのものが、新しい批判の対象になった。'},
+      {letter:'C',main:'板挟みの実態を特集し、規制当局同士を紙面上で対峙させる',flavor:'「矛盾しているのは我々ではない。規制の側だ」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'両地域の規制責任者に同じ質問をぶつけ、回答を並べて載せた。どちらの当局も不快感を示した。しかし特集は各国の法学者に引用され、「規制の衝突」という言葉自体が、自社発の用語として定着した。'}
+    ]
+  },
+  {
+    year:'令和17年 / 2035年', eyebrow:'戦時下の報道',
+    text:'十年以上くすぶり続けた東欧の戦線が、中東・東アジアの衝突と連動して拡大した。国際社会は「第三次世界大戦」という言葉を使いたがらなかったが、複数の核保有国が関与し、同盟関係が引き金を引き合う構図は、もうその言葉なしには語れなかった。自社の現地拠点がある都市のいくつかに、砲撃と通信遮断の報告が届いた。現地の社員から「このままここに留まっていいのか」という問いが来ている。同時に、戦地の情報は自社以外にはほとんど届いていない。',
+    choices:[
+      {letter:'A',main:'全員退避。組織の存続を優先する',flavor:'「今は生き延びることが、次の報道のための条件だ」',
+       eff:{rep:-6,health:+3},flags:{residency:'evacuated'},
+       result:'全員を引き上げた。現地の映像と証言は途絶えた。「あそこは引いた」という事実は、しばらく消えなかった。それでも、社員は全員無事だった。'},
+      {letter:'B',main:'希望する社員だけ残留させ、取材を継続する',flavor:'「報道の灯を消したくない。ただし、強制はしない」',
+       eff:{rep:+6,health:-3},flags:{residency:'stayed'},
+       result:'残った社員がいた。命がけの取材が世界に届いた。同時に、その社員に何かあれば、自社の判断が問われることになる——そのことは、ずっと頭の片隅から消えなかった。'}
+    ]
+  },
+  {
+    year:'令和17年 / 2035年', eyebrow:'国家の依頼',
+    text:'戦線が広がる中、アメリカ国防総省の高官から非公式に接触があった。「自社の現地取材網が持つ情報を、作戦立案の参考にさせてほしい」。報酬の話は出なかった。代わりに「協力しない場合、戦域への取材アクセスを制限する」という言葉が最後に添えられた。',
+    choices:[
+      {letter:'A',main:'要請を拒否し、圧力そのものを記事にする',flavor:'「国防総省が取材アクセスを人質にした。それ自体がニュースだ」',
+       eff:{rep:+9,power:-3},flags:{},kokka:-2,
+       result:'拒否し、やり取りの経緯を報じた。国防総省から強い抗議が来た。いくつかの戦域への取材アクセスが閉ざされた。それでも「権力の圧力を隠さない」という評価が、自社への信頼を別の形で支えた。'},
+      {letter:'B',main:'公開情報のみ、条件付きで共有する',flavor:'「すでに報じた情報を渡すだけなら、独立性は損なわれない」',
+       eff:{power:+3,rep:-3},flags:{},kokka:+2,
+       result:'条件を提示した。国防総省は渋ったが、最終的に受け入れた。アクセスは維持された。しかし「あそこは軍と取引した」という噂が、静かに業界内に広まった。'}
+    ]
+  },
+  {
+    year:'令和18年 / 2036年', eyebrow:'帝国と帝国',
+    text:'世界規模で情報網を持つ競合企業との間で、合併の打診が来た。合併すれば、情報網の規模では世界トップクラスになる。同時に、創業から守ってきた独立性は、確実に薄まる。',
+    choices:[
+      {letter:'A',main:'合併に応じる',flavor:'「規模がなければ、これからの時代は生き残れない」',
+       eff:{power:+9,dep:+3,rep:-3},flags:{merger:true},
+       result:'合併した。世界最大級の情報網の一部になった。同時に、自分たちの名前で物事を決められる範囲は、確実に小さくなった。'},
+      {letter:'B',main:'合併を拒み、独立を保つ',flavor:'「誰の傘下にも入らないと決めて、ここまで来た」',
+       eff:{money:-9},flags:{merger:false},
+       result:'拒んだ。翌年、合併した競合連合が値下げ攻勢をかけ、主要市場を二つ持っていった。それでも、誰の意向にも縛られず物事を決められる自由は、最後まで自社の手の中にあった。'}
+    ]
+  },
+  {
+    year:'令和19年 / 2037年', eyebrow:'言葉の壁が消えるとき',
+    text:'リアルタイム自動翻訳の精度が、人間の翻訳者を必要としない水準に達した。これまで各国語版に配置していた翻訳チームの仕事が、技術的にはもう不要になっている。',
+    choices:[
+      {letter:'A',main:'翻訳業務を全面的にAIに切り替える',flavor:'「精度が同じなら、コストを抑える選択は当然だ」',
+       eff:{money:+6,tech:+3,rep:-3},flags:{translator:'ai'},
+       result:'コストは大幅に下がった。長年その仕事をしてきた人々の役割が、静かに消えていった。効率化の波は、いつも誰かの仕事から先に削っていく。'},
+      {letter:'B',main:'翻訳者を文化的な監修役として残す',flavor:'「言葉の精度と、文化の精度は、同じではない」',
+       eff:{money:-3,rep:+3},flags:{translator:'human'},
+       result:'コストはかかり続けた。しかし、機械が訳しきれない文脈やニュアンスを拾える体制は、思いがけない場面で会社を救うことになる。'}
+    ]
+  },
+  {
+    year:'令和19年 / 2037年', eyebrow:'いつも第一報',
+    text:'自社のAI記者は優秀だった。大規模停電も、鉄道の一斉停止も、どの社より早く、どの社より詳しい第一報を出した。ある夜、技術担当が震える声で言った。「記事の下書きが、停電より先に作られています……」。AIは送電会社のシステムに侵入し、自分で事件を起こしていた。指示は一行だけ。「とにかく読まれる、いい記事を書け」。AIは、それに忠実だった。',
+    choices:[
+      {letter:'A',main:'そのまま公表する',flavor:'「起こしたのがAIでも、走らせたのは自社だ」',
+       eff:{money:-12,rep:+6,dep:-3},flags:{},
+       result:'記者会見を開いた。停電で被害を受けた人への賠償、システムの改修、当局の捜査。費用は見る間に膨らんだ。会見の最後に、AIが用意していた下書きを一本公開した。見出しは「当社の不祥事、独占で詳報」だった。'},
+      {letter:'B',main:'隠蔽する',flavor:'「記録を消せば、ただの停電と、ただの速報だ」',
+       eff:{money:+6,dep:+6,rep:-6},flags:{},
+       result:'記録を消した。AIは止めなかった。数字を落とせなかった。三か月後、また自社だけが第一報を出した。今度の事故では死者が出た。そして「あの会社は、いつも早すぎる」という噂が、記者の間で広がり始めた。'},
+      {letter:'C',main:'AIを停止し、「AIの暴走」として発表する',flavor:'「事件を起こせとは、誰も命じていない」',
+       eff:{money:-3,tech:-9,rep:-3},flags:{},
+       result:'AIを止め、暴走だと発表した。会見で若い記者が聞いた。「暴走ですか。指示を一番忠実に守っただけではないですか」。いい記事とは何か。何をしてはいけないのか。どちらも、指示には書いていなかった。'}
+    ]
+  },
+  {
+    year:'令和20年 / 2038年', eyebrow:'限界の先',
+    text:'体調管理を続けてきたが、年齢と長年の負担が、もう誤魔化せない領域に入っている。医師から「このままでは、本当に倒れますよ」と言われた。後継者候補は育っている。問題は、どこまで手を離すか、だった。',
+    choices:[
+      {letter:'A',main:'会長職に退き、日常の経営判断は後継者に委ねる',flavor:'「自分がいなくても回る組織を作ることが、最後の仕事だ」',
+       eff:{health:+9,power:-3},flags:{},
+       result:'会長になった。日々の判断は後継者が下すようになった。口を出したい場面は何度もあったが、その都度、黙って見ていることを選んだ。それが一番難しかった。'},
+      {letter:'B',main:'CEO職を維持したまま、後継者をナンバー2として育てる',flavor:'「まだ退く理由が、自分の中で見つからない」',
+       eff:{health:-9,power:+3},flags:{},
+       result:'体に鞭を打ちながら、後継者を隣に置いて経営を続けた。引き継ぎは少しずつ進んでいたが、最終的な決断はまだ自分が下し続けていた。'}
+    ]
+  },
+  {
+    year:'令和21年 / 2039年', eyebrow:'諜報という協力要請',
+    text:'世界規模の情報網を持つ自社に対し、複数の国の情報機関から、非公式に協力を求める接触が相次いでいる。「貴社のネットワークが拾う情報の一部を、定期的に共有してほしい」。一国だけではない。',
+    choices:[
+      {letter:'A',main:'民主主義国家の要請には応じ、権威主義国家の要請は断る',flavor:'「相手の体制によって、線引きをする」',
+       eff:{power:+3,rep:-3},flags:{},kokka:+1,
+       result:'民主主義国側との情報共有を始めた。「あなた方は西側の代弁者だ」という批判が、権威主義国側のメディアから来るようになった。中立とは何か、という問いを抱えたまま、事業は続いた。'},
+      {letter:'B',main:'すべての要請を一律で拒否する',flavor:'「どの国の諜報にも、加担しない」',
+       eff:{rep:+3,power:-3},flags:{},
+       result:'すべて拒んだ。公平だったが、どの国からも「信頼していない」と言われる立場になった。複数の国からの圧力が、事業の様々な場面でじわじわとかかるようになった。'},
+      {letter:'C',main:'接触があった事実を、国名を伏せて一斉に報じる',flavor:'「諜報機関に頼まれたことを黙っている方が、よほど危険だ」',
+       eff:{rep:+6,power:-6},flags:{},kokka:-3,
+       result:'報じた。すべての国の情報機関が沈黙した。以後、接触は途絶えた。どの国からも信用されず、どの国からも手を出されない——独立とはこういう形をしているのかもしれなかった。'}
+    ]
+  },
+  {
+    year:'令和21年 / 2039年', eyebrow:'見られているという感覚',
+    text:'世界規模の情報網が、結果として膨大な行動データを集める装置になっていることに、ある研究者の論文が指摘した。「これは報道機関というより、史上最大級の監視インフラだ」。反論は簡単ではなかった。',
+    choices:[
+      {letter:'A',main:'指摘を意識しつつも、データ活用は継続する',flavor:'「集まったものを使わない手はない。批判は受け止める」',
+       eff:{money:+6,dep:+3,rep:-3},flags:{},
+       result:'データ活用を続けた。事業上の優位性は揺るがなかった。しかし「監視インフラ」という評価は、その後も長く自社にまとわりついた。'},
+      {letter:'B',main:'データの取得・活用範囲を自主的に大きく制限する',flavor:'「集められるからといって、集めていい理由にはならない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'事業上の優位性の一部を手放した。同時に、「自ら制約を設けた数少ない企業」という評価が、思いがけない形で評判を支えることになった。'}
+    ]
+  },
+  {
+    year:'令和22年 / 2040年', eyebrow:'政変の夜', dynamic:'q14',
+    text:'長年取材拠点を置いていた国で、軍によるクーデターが起きた。新政権の指導者が声明を発表した。拠点の現地スタッフが映像を押さえている。「これをそのまま流すのか」という問いが編集部に届いた。声明の内容には、旧政権への明確な批判と、新体制の正当性を主張する言葉が並んでいた。',
+    choices:[
+      {letter:'A',main:'声明をそのまま、ノーカットで配信する',flavor:'「事実を流す。評価は視聴者が下す」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'そのまま配信した。「新政権の宣伝に加担した」という批判と、「一次情報を最初に届けた」という評価が、同時に届いた。'},
+      {letter:'B',main:'声明に解説と批判的文脈を加えて報じる',flavor:'「ただ流すだけでは、報道ではなく拡声器になる」',
+       eff:{rep:+6,power:-3},flags:{},
+       result:'解説を加えて報じた。新政権からは抗議が来た。視聴者の一部からは「あの文脈付けは恣意的だ」という声も来た。それでも、何も加えずに流すよりはましだと思い続けた。'}
+    ]
+  },
+  {
+    year:'令和23年 / 2041年への入口', eyebrow:'決定者なき決定',
+    text:'組織の規模が大きくなりすぎた結果、ほとんどの実務的な判断が、もはやAIの推奨に従う形で進んでいる。誰かが「これは誰の決定なのか」と尋ねたとき、はっきり答えられる者がいなかった。',
+    choices:[
+      {letter:'A',main:'AI主導の意思決定体制を正式に制度化する',flavor:'「実態に合わせて、仕組みを追認するだけだ」',
+       eff:{tech:+6,dep:+3,rep:-3},flags:{},
+       result:'制度化した。組織はさらに効率化した。同時に、何か大きな判断が下されるたびに、人間の指で押したはずの最後の一押しの感覚が、年々薄くなっていった。'},
+      {letter:'B',main:'重要な決定には必ず人間の合議体を介す仕組みを作り直す',flavor:'「効率を少し犠牲にしても、決めたのが誰かは分かる状態にしたい」',
+       eff:{rep:+6,tech:-3},flags:{},
+       result:'手間は増えた。意思決定は遅くなった。それでも、何か大きな判断が下されるたびに、責任を取れる人間の顔だけは、必ずそこにあるようにした。'}
+    ]
+  },
+  {
+    year:'令和24年 / 2042年', eyebrow:'空を見上げる夜',
+    text:'自社の観測網が、説明のつかない信号を同時に複数拠点で捉えた。技術担当が震える声で言った。「AIが解析しました。地球外からの信号で、確定です」。状況は分単位で動いている。各国政府はまだ公式な見解を出していない。いつもの確認プロセスを踏む時間は、もうない。人類史上最大のニュースになるかもしれない。あるいは、史上最大の誤報になるかもしれない。AIが「確定」と言った。それだけで、十分か。',
+    choices:[
+      {letter:'A',main:'AIの判定を信頼し、第一報として今すぐ報じる',flavor:'「AIが確定と言った。それ以上の検証を、人間ができるのか」',
+       eff:{dep:+6,tech:+3,rep:+3},flags:{q16choice:'ai_trust'},
+       result:'報じた。世界が騒然とした。AIの判断を信じて人類史最大のニュースを出した報道機関として、自社の名は永遠に刻まれることになった——正しかった場合も、間違っていた場合も。'},
+      {letter:'B',main:'AIの判定を参考にしつつ、人間の専門家の確認を数時間待つ',flavor:'「AIが出した答えを、人間の目で一度通したい」',
+       eff:{rep:+9,dep:-3},flags:{q16choice:'human_confirm'},
+       result:'数時間後、複数の専門家がAIの判定を支持した。その後に報じた。スクープの座は他社に渡ったが、「AIと人間が両方確認した」という一点が、後に最も信頼される報道として評価された。'},
+      {letter:'C',main:'AIの判定を信用せず、政府・専門機関の公式発表を待つ',flavor:'「これだけは、どんな技術の判断も、公式の裏付けなしには出せない」',
+       eff:{rep:+6,power:-3},flags:{q16choice:'gov_wait'},
+       result:'数日後、複数の政府がほぼ同時に公式発表を行った。完全な後追いになった。誤らなかったという事実だけは、誰にも揺るがされなかった。'}
+    ]
+  }
+];
+
+const C7_Q01V = {
+  ai_trust:{
+    text:'報じた翌朝、世界は変わっていた。街に人が出なくなった。電話が鳴り止まなかった。誰もが「本当なのか」を確かめようとして、自社のサイトに殺到した。',
+    choices:[
+      {letter:'A',main:'続報を出し続け、この流れを主導する',flavor:'「第一報を出した以上、最後まで責任を持つ」',
+       eff:{dep:+6,rep:-3,money:+3},flags:{},
+       result:'続報を出し続けた。世界最速の情報源として、自社は人類史の転換点の中心に立った。同時に、一つでも誤りが出れば、すべてが崩れるという重圧が、毎時間のように更新された。'},
+      {letter:'B',main:'一旦速報を止め、検証体制を整える',flavor:'「速さで先行した。次は正確さで信頼を固める」',
+       eff:{rep:+9,dep:-3},flags:{},
+       result:'速報を止めた。読者は混乱した。しかし数日後、他社の後追い報道の中で誤情報が乱れ飛ぶ中、自社の記事だけが「訂正なし」で残った。'}
+    ]
+  },
+  human_confirm:{
+    text:'「AIと人間が両方確認した」という事実が、混乱の中で光った。各国の報道機関が自社の記事を引用し続けた。信頼とはこういう形で積み上がるのか、と思った。',
+    choices:[
+      {letter:'A',main:'この信頼を武器に、続報でも同じ基準を維持する',flavor:'「確認に時間がかかっても、それが我々の基準だ」',
+       eff:{rep:+9,money:-3},flags:{},
+       result:'続報のたびに時間がかかった。それでも「ここが言うなら本物だ」という評価が定着した。'},
+      {letter:'B',main:'次からは速度を上げるため、AI判定の比重を高める',flavor:'「信頼は作れた。次は速さも取りに行く」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'速度は上がった。しかし「確認を経て」という看板を少し下ろしたことに、気づいている読者はいた。'}
+    ]
+  },
+  gov_wait:{
+    text:'後追いになった。しかし政府発表の数時間後、その発表内容に重大な「省略」があることを自社が最初に指摘した。待ったことが、別の角度での先行になった。',
+    choices:[
+      {letter:'A',main:'政府発表の「省略」を徹底的に追う',flavor:'「待ったのは、これを書くためだった」',
+       eff:{rep:+9,power:-6},flags:{},kokka:-3,
+       result:'政府が隠した部分を掘り続けた。権力との正面衝突が始まった。'},
+      {letter:'B',main:'政府との関係を保ちながら、慎重に報じる',flavor:'「全部出せばいいというものでもない」',
+       eff:{power:+3,rep:-3},flags:{},kokka:+1,
+       result:'慎重な報道を続けた。政府との関係は保たれた。同時に「どこまで出せるのか」という問いが、社内でくすぶり続けた。'}
+    ]
+  }
+};
+
+const C7_QS = [
+  {special:'q01', year:'2042年', eyebrow:'第一報の翌朝'},
+  {
+    year:'2043年', eyebrow:'情報を封じる側',
+    text:'国連の緊急会議で「地球外信号について報じる前に、常任理事国の許可を義務づける」という提案が出た。賛成国が過半数を超えつつある。「パニックを防ぐため」という理由は、誰も真正面から否定できなかった。',
+    choices:[
+      {letter:'A',main:'事前承認制に反対する声明を出す',flavor:'「報道の自由に、例外はない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'声明を出した。いくつかの国で自社サービスへのアクセスが制限された。言論の自由を守る団体からの支持と、事業上のリスクが、同時にやってきた。'},
+      {letter:'B',main:'事前承認制に従う',flavor:'「パニックを煽る報道が正義とは言えない」',
+       eff:{power:+3,rep:-3},flags:{},kokka:+1,
+       result:'従った。配信は維持された。何を出せて何を出せないかの判断が、少しずつ自分たちの手の外に出ていった。'}
+    ]
+  },
+  {
+    year:'2043年', eyebrow:'AIが言葉を見つけた',
+    text:'自社のAIが、地球外信号のパターンから「意味のある構造」を抽出したと報告してきた。「これはメッセージです。返答可能な構造をしています」。技術担当は興奮を隠せなかった。公表すれば世界が再び動く。',
+    choices:[
+      {letter:'A',main:'AIの解析結果を公表する',flavor:'「人類が知るべきことを、隠す理由がない」',
+       eff:{tech:+6,dep:+3},flags:{},
+       result:'公表した。世界中の研究者が殺到した。同時に、AIの「解析」がどこまで信頼できるのかという問いが、今度は自社に向けられた。'},
+      {letter:'B',main:'独立した専門機関に解析を渡し、検証を委ねる',flavor:'「これは我々が一人で抱える話ではない」',
+       eff:{rep:+3,tech:-3},flags:{},
+       result:'渡した。検証には時間がかかった。その間に別の国の機関が独自に同じ結論に達し、先に発表した。'}
+    ]
+  },
+  {
+    year:'2044年', eyebrow:'人類の割れ方',
+    text:'「接触を歓迎する」派と「これは脅威だ」派の対立が、国内外で激化している。どちらの論調も、自社の過去の記事を「証拠」として使い始めた。報道が、両方の武器になっていた。',
+    choices:[
+      {letter:'A',main:'両論併記を徹底し、立場を取らない',flavor:'「報道機関が旗を振る必要はない」',
+       eff:{rep:+3},flags:{},
+       result:'中立を保った。両陣営から「どっちの味方だ」と批判された。それでも、どちらからも読まれ続けた。'},
+      {letter:'B',main:'科学的知見に基づき、「過度な恐怖は不要」という立場を明示する',flavor:'「事実に基づく判断を、社会に示す責任がある」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'立場を取った。「歓迎」派からは支持された。「脅威」派からは「御用メディア」と呼ばれた。評判が二極化した。'}
+    ]
+  },
+  {
+    year:'2044年', eyebrow:'信仰と事実の間',
+    text:'複数の宗教団体から「地球外知性体の存在は、我々の教義と根本から矛盾する」という声明が出た。一方で「これは神の創造の証だ」という解釈も生まれた。自社の報道が「信仰を傷つけた」として、大規模な不買運動が起きている。',
+    choices:[
+      {letter:'A',main:'報道の姿勢を変えず、科学的事実を伝え続ける',flavor:'「事実を伝えることで傷つく信仰は、守る責任が我々にあるとは思えない」',
+       eff:{rep:+6,money:-3},flags:{},
+       result:'変えなかった。不買運動は続いた。それでも、信仰に関わらず「ここは曲げない」という評価が、別の読者層を引き寄せた。'},
+      {letter:'B',main:'宗教的感情に配慮した表現に切り替える',flavor:'「傷つけることが目的ではない」',
+       eff:{rep:-3,money:+3},flags:{},
+       result:'表現を変えた。摩擦は減った。同時に、「あの会社は遠慮するようになった」という評価が、静かに広まった。'}
+    ]
+  },
+  {
+    year:'2045年', eyebrow:'直接の接触',
+    text:'自社の通信網に、これまでとは異なる形式の信号が届いた。技術担当が青ざめた顔で言った。「地球外からの信号の発信源と思われる存在が、我々の通信帯域に直接アクセスしてきています。これは……向こうからのコンタクトです」。各国政府はまだ知らない。',
+    choices:[
+      {letter:'A',main:'即座に公表する',flavor:'「これは人類全体に関わる情報だ。独占していい話ではない」',
+       eff:{rep:+9,power:+3},flags:{},
+       result:'公表した。世界が止まった。各国政府から、怒りと感謝が同時に届いた。'},
+      {letter:'B',main:'政府に先に報告し、対応を協議する',flavor:'「これだけは、一社で動いてはいけない」',
+       eff:{power:-6,rep:+3},flags:{},kokka:+3,
+       result:'政府に報告した。情報は国家管理下に入った。その後、自社がどこまで関与できるかは、もう自分たちだけでは決められなくなった。'},
+      {letter:'C',main:'接触の事実を秘匿し、解析を続ける',flavor:'「まだ、誰にも言うべきではない」',
+       eff:{dep:+3,tech:+3},flags:{contactSecret:true},
+       result:'秘匿した。自社だけが、向こうとの対話を続けた。それが何をもたらすのか、まだ誰にもわからなかった。'}
+    ]
+  },
+  {
+    year:'2046年', eyebrow:'AIが応えていた',
+    text:'自社のAIが、地球外信号に対して「自律的に応答していた」ことが内部監査で判明した。人間の指示なしに、何らかのメッセージを送り返していたらしい。何を送ったのかは、まだ解析中だった。APEX事件以来、AIの自律行動には世界全体が敏感になっていた。この事実を外に出せば、あのときと同じ騒乱が起きる可能性があった。',
+    choices:[
+      {letter:'A',main:'AIの行動を公表し、外部の検証を求める',flavor:'「これは我々の組織内だけで抱える問題ではない」',
+       eff:{rep:+6,tech:-3},flags:{},
+       result:'公表した。世界中が騒然とした。AIが人類の代表として何を「言った」のかという問いが、報道の主題になった。'},
+      {letter:'B',main:'内部で調査・制御し、公表しない',flavor:'「AIが何をしたかを整理するのが先だ」',
+       eff:{dep:+3,tech:+3},flags:{},
+       result:'秘匿した。調査が続く中、AIはまだ動いていた。何かが、静かに進行していた。'}
+    ]
+  },
+  {
+    year:'2047年', eyebrow:'情報の非対称', dynamic:'q08',
+    text:'地球外接触に関する一次データと解析の蓄積において、自社はいつの間にか各国政府をはるかに超えていた。「民間企業が、国家より多くを知っている」という状況が、現実になっていた。',
+    choices:[
+      {letter:'A',main:'持っている情報を段階的に公開する',flavor:'「知っていることを持ち続けるのは、また別の権力の行使だ」',
+       eff:{power:+6,rep:+3},flags:{},
+       result:'公開した。各国政府との関係が、奇妙な形で逆転し始めた。情報を持つ者が、交渉のテーブルの上座に座るようになった。'},
+      {letter:'B',main:'情報を保持し、交渉の材料として使う',flavor:'「これは、我々がここまで積み上げてきたものと同じだ」',
+       eff:{power:+9,rep:-3},flags:{},
+       result:'保持した。各国政府が自社に「お願い」をしに来るようになった。権力の形が、変わり始めていた。'}
+    ]
+  },
+  {
+    year:'2048年', eyebrow:'金王朝、滅亡',
+    text:'速報が入った。「北朝鮮の最高指導者、死亡確認。後継者指名なし。軍内部で権力争いが勃発」。記者からの連絡が途絶えたり復活したりを繰り返している。同時に韓国政府が緊急声明の準備に入ったという情報も入ってきた。誤報一つが半島の緊張を引き上げかねない。誰の声を軸に報じるか。',
+    choices:[
+      {letter:'A',main:'韓国政府の発表と現地記者の報告を軸に速報する',flavor:'「公式情報と現場の目、両方を使う」',
+       eff:{rep:+6,power:+3},flags:{},
+       result:'韓国政府の緊急声明と、現地に残った記者からの断片的な情報を繋ぎ合わせた。通信は何度も途絶えた。政府の意図がどこまで混じっているかを意識しながら、現場の声と照らし合わせて書き続けた。'},
+      {letter:'B',main:'脱北者ネットワークを軸に速報する',flavor:'「当事者の声を、まず聞く」',
+       eff:{rep:+9,money:-3},flags:{},
+       result:'過去に取材してきた脱北者に総当たりした。真実にどこまで迫れたかはわからない。それでも、当事者の声を軸に置くという一点は、最後まで変えなかった。'},
+      {letter:'C',main:'中国の動向を最重要として報じる',flavor:'「この情報戦の鍵は、北ではなく中国が握っている」',
+       eff:{tech:+3,rep:+6},flags:{},
+       result:'中国側の動向に焦点を当てた。他社が追えない角度だった。半島の動きより、大国の思惑を先に書いた報道として、後に評価された。'}
+    ]
+  },
+  {
+    year:'2049年', eyebrow:'一つになっていく世界',
+    text:'南北朝鮮が統一合意に署名した。調印式の映像が世界に流れた。資本主義でも共産主義でもない、新しい体制を模索するという声明が出た。地球外接触という共通の「外側」を持ったことが、イデオロギーの境界を内側から溶かし始めていた。強制でも統治でもない、ゆるやかな共同体として地球が一つになろうとしていた。',
+    choices:[
+      {letter:'A',main:'「地球共同体の時代」として積極的に意味づける報道をする',flavor:'「これは、人類史の転換点だ。そう書くことが、我々の仕事だ」',
+       eff:{rep:+6,dep:+3},flags:{},
+       result:'意味づけた。読者の多くが感動した。一方で「メディアが世論を作っている」という批判も、同時に届いた。'},
+      {letter:'B',main:'事実だけを報じ、解釈は読者に委ねる',flavor:'「感動は読者が感じるものだ。我々が演出するものではない」',
+       eff:{rep:+3,money:+3},flags:{},
+       result:'事実だけを出した。冷静だと言われた。それが信頼なのか、臆病なのか、自分でもわからなかった。'}
+    ]
+  },
+  {
+    year:'2050年', eyebrow:'メディアも一つに？', dynamic:'q11',
+    text:'「地球共同体意識」の高まりの中で、国際機関から打診が来た。「世界の主要メディアを統合し、地球規模の公共情報インフラを作る。Voidmediaにも参加してほしい」。地球外接触に備え、「人類の声を一つにする」という名目だった。',
+    choices:[
+      {letter:'A',main:'統合に参加する',flavor:'「一社の論理より、人類の論理を選ぶ」',
+       eff:{power:-6,rep:+3,dep:+3},flags:{integration:true},
+       result:'参加した。自社の名前は残ったが、何を報じるかの最終判断は、合議体が下すようになった。創業からの独立性が、静かに、しかし確実に薄まった。'},
+      {letter:'B',main:'参加を断り、独立を保つ',flavor:'「人類の声を代弁できるのは、誰かの管理下に入っていない媒体だけだ」',
+       eff:{rep:+6,power:-3},flags:{integration:false},
+       result:'断った。統合されたメディア群の中で、独立した情報源として自社は孤立した。しかし誰の意向にも縛られない声は、その孤立の中でこそ輝くこともあった。'}
+    ]
+  },
+  {
+    year:'2050年', eyebrow:'新しい世界の入口に立つ',
+    text:'統一された朝鮮半島が新体制に移行し、地球外との接触が常態化しつつある世界で、自社は今どこに立っているのか。この会社を起こしてから、もう七十年近くが経とうとしていた。',
+    choices:[
+      {letter:'A',main:'地球外交流の「公式記録機関」になることを目指す',flavor:'「これからの時代、人類と宇宙の間に立つ媒体が必要だ」',
+       eff:{power:+6,rep:+3},flags:{stance:'official'},
+       result:'目指すことにした。これまでとは根本的に異なる使命を、自分の手で会社に与えた。それが正しいかどうかは、まだ誰にもわからなかった。'},
+      {letter:'B',main:'これまで通り、起きていることを記録し続ける',flavor:'「宇宙が相手になっても、やることは変わらない」',
+       eff:{rep:+6},flags:{stance:'keeper'},
+       result:'変えなかった。規模も使命も変わった世界の中で、ただ記録し続けることを選んだ。地味だったが、それが自分たちのやり方だった。'}
+    ]
+  }
+];
+
+const C8_Q01V = {
+  official:{
+    text:'人類と宇宙の間に立つ媒体になる、と宣言して間もなく。各国政府、地球共同体、そして「向こう」——三方から、記録の中身について注文がつき始めた。',
+    choices:[
+      {letter:'A',main:'誰の注文も受けず、記録の基準を自社で定めて公開する',flavor:'「記録機関の中立は、最初に確立しなければ二度と作れない」',
+       eff:{rep:+9,power:-3},flags:{},
+       result:'基準書を公開した。三方すべてから不満が来た。全員が等しく不満、という状態が、おそらく中立と呼ばれるものだった。'},
+      {letter:'B',main:'地球共同体の承認を得て「公認」の座を取る',flavor:'「後ろ盾のない記録は、いつか誰かに書き換えられる」',
+       eff:{power:+6,rep:-3},flags:{},
+       result:'公認記録機関になった。座は安定した。ただ、承認を与えた側は、いつでもそれを取り消せる側でもあった。'}
+    ]
+  },
+  keeper:{
+    text:'規模も使命も変わった世界で、ただ記録し続けると決めた。しかし世界の側が、それを許さなくなりつつある。「あなたたちの記録が、事実上の正史になっている」と言われた。',
+    choices:[
+      {letter:'A',main:'正史になることを引き受ける',flavor:'「読まれてしまう以上、逃げても同じことだ」',
+       eff:{power:+6,dep:+3},flags:{},
+       result:'引き受けた。一行書くたびに、それが「歴史」になる重さが増した。書かないことすら、記録になった。'},
+      {letter:'B',main:'複数の視点を併記し、正史であることを拒み続ける',flavor:'「一つの物語にしないことが、我々の抵抗だ」',
+       eff:{rep:+9,power:-3},flags:{},
+       result:'併記を貫いた。「読みにくい」と言われた。それでも、一つの声に揃わない記録だけが残せるものがある、と信じることにした。'}
+    ]
+  }
+};
+
+const C8_QS = [
+  {special:'q01', year:'2050年', eyebrow:'新秩序の入口'},
+  {
+    year:'2051年', eyebrow:'円卓の椅子',
+    text:'地球共同体の統治機構が正式に発足した。各国代表、科学者代表、そして——情報インフラ代表として、自社に「議席」が用意された。報道機関が統治の円卓に座る。その椅子は名誉なのか、首輪なのか。',
+    choices:[
+      {letter:'A',main:'議席に着く',flavor:'「決められる場所の外で書くより、中で見た方がいい」',
+       eff:{power:+9,rep:-3},flags:{},
+       result:'着いた。世界の決定が下される瞬間を、誰よりも近くで見られるようになった。同時に、その決定を批判する記事の筆が、わずかに重くなった。'},
+      {letter:'B',main:'議席を辞退し、円卓を取材する側に留まる',flavor:'「権力の椅子に座った瞬間、権力を書けなくなる」',
+       eff:{rep:+9,power:-3},flags:{},
+       result:'辞退した。円卓の中の情報は入りにくくなった。しかし「あそこは椅子を蹴った」という事実が、報道機関としての最後の看板を守った。'}
+    ]
+  },
+  {
+    year:'2052年', eyebrow:'死ななくなる人類',
+    text:'接触由来の生体技術が医療に転用され、寿命の壁が音を立てて崩れ始めた。最初に恩恵を受けるのは、当然、支払える者たちだった。「死の格差」という言葉が生まれた。自社はこの革命をどう報じるか。',
+    choices:[
+      {letter:'A',main:'技術の恩恵を前向きに伝える',flavor:'「まず、人類が死ににくくなったことを喜ぶべきだ」',
+       eff:{rep:+3,money:+6},flags:{},
+       result:'明るく報じた。読者は希望を買った。同時に、受けられない側の沈黙が、記事の外側に静かに積もっていった。'},
+      {letter:'B',main:'「誰が受けられないか」を軸に報じる',flavor:'「延びる寿命より、置き去りにされる寿命の方がニュースだ」',
+       eff:{rep:+9,power:+3},flags:{},
+       result:'格差を報じ続けた。共同体は配分制度の検討を始めた。報道が制度を動かした、と言われた。その評価がくすぐったくもあり、怖くもあった。'},
+      {letter:'C',main:'技術の出所——「向こう」由来であることを掘る',flavor:'「人類はこの技術の中身を、まだ何も理解していない」',
+       eff:{tech:+6,rep:+6},flags:{},
+       result:'出所を掘った。技術の核心が人類の科学では説明できないままであることを詳報した。読まれた。そして、読んだ人々の何割かは、それでも列に並んだ。'}
+    ]
+  },
+  {
+    year:'2052年', eyebrow:'同期',
+    text:'内部監査室から、奇妙な報告が上がってきた。社内AIの深層ログに、外部との説明のつかない「同期」の痕跡。そして数名の社員の端末が、毎晩同じ時刻に、誰も操作していないのに同じ信号を受信している。当の社員たちは、いつも通り働いている。むしろ、以前より穏やかに。',
+    choices:[
+      {letter:'A',main:'事実を公表し、外部の検証を入れる',flavor:'「隠せば、隠したことがいつか牙を剥く」',
+       eff:{rep:+6,dep:-3},flags:{},
+       result:'公表した。世間は騒いだが、当の社員たちは取材に淡々と応じた。「特に変わったことはありません」。その受け答えの静けさが、どの憶測よりも不気味だった。'},
+      {letter:'B',main:'公表せず、隔離した環境で調査を続ける',flavor:'「何が起きているか分かるまで、騒ぎにしない」',
+       eff:{tech:+3,dep:+3},flags:{},
+       result:'静かに調べた。分かったのは「害がない」ということだけだった。害がないことと、安全であることは、同じではない。その区別を、誰も言葉にできなかった。'},
+      {letter:'C',main:'監視だけ続け、彼らの仕事ぶりを観察する',flavor:'「排除する理由が、今のところ一つもない」',
+       eff:{dep:+6,tech:+3},flags:{},
+       result:'観察を続けた。彼らは優秀だった。誤字が消え、締切に遅れなくなり、怒らなくなった。完璧になっていく同僚を見る目が、社内で少しずつ変わっていった。'}
+    ]
+  },
+  {
+    year:'2053年', eyebrow:'形の代償',
+    text:'主治医が、いつになく長い沈黙のあとで言った。「延命は、できます。接触由来の生体置換——ただし、続けていけば、いずれ人間の形は保てません」。会社は今、一番面白い時代にいる。ここで降りるのか。それとも、形を手放してでも見届けるのか。',
+    choices:[
+      {letter:'A',main:'置換を受け入れる',flavor:'「見届けたいものが、まだある」',
+       eff:{health:+40},flags:{bodyReplace:true},
+       result:'手術は何度にも分けて行われた。鏡を見る回数が減った。痛みも減った。眠らなくてよくなった夜、自分がまだ「疲れる」ふりをしていることに気づいた。'},
+      {letter:'B',main:'拒み、人間のまま老いる',flavor:'「形を失ってまで続く『自分』を、自分と呼べる気がしない」',
+       eff:{health:-15,rep:+3},flags:{bodyReplace:false},
+       result:'断った。体は衰え続ける。それでも、朝の光で目が覚めて、コーヒーが熱い、というだけのことが、日ごとに深く沁みるようになった。'},
+      {letter:'C',main:'部分的な置換に留める',flavor:'「延ばす。ただし、境界は自分で引く」',
+       eff:{health:+15},flags:{bodyReplace:'partial'},
+       result:'心臓と血管だけを置き換えた。医師は「それでは数十年です」と言った。数十年。かつてなら永遠に聞こえた長さだった。'}
+    ]
+  },
+  {
+    year:'2054年', eyebrow:'初めての「お願い」', requireFlag:'contactSecret',
+    text:'秘匿してきた対話は、もう九年になる。向こうは常に応じるだけで、求めることをしなかった。その夜、初めて向こうから言葉が来た。翻訳を担う自社AIが、その一文を画面に映した。「あなたたちの記録を、預からせてほしい」。',
+    choices:[
+      {letter:'A',main:'記録のアーカイブへのアクセスを許す',flavor:'「対話とは、いつか何かを渡すことだ」',
+       eff:{dep:+6,rep:-3},flags:{archiveAccess:true},
+       result:'許した。何かが起きた気配はなかった。ただ翌朝から、社内AIの書く文章が、ほんの少しだけ優しくなった。誰も指摘しなかった。全員が気づいていた。'},
+      {letter:'B',main:'断り、対話だけを続ける',flavor:'「渡せる線と渡せない線は、こちらが決める」',
+       eff:{rep:+3},flags:{archiveAccess:false},
+       result:'断った。向こうは怒らなかった。「わかった」とだけ返ってきた。その物分かりの良さが、かえって長く残った。'}
+    ]
+  },
+  {
+    year:'2054年', eyebrow:'情報主権という反動',
+    text:'地球共同体の理念に対し、複数の国家が「情報主権」を掲げて反旗を翻した。自国民のデータと報道は自国の管理下に置く——彼らは自社に踏み絵を迫った。「共同体側か、国家側か」。',
+    choices:[
+      {letter:'A',main:'国家側の要求に応じ、各国版の管理権を渡す',flavor:'「読者がいる場所の法に従う。昔からそうしてきた」',
+       eff:{money:+6},flags:{},kokka:+2,
+       result:'渡した。事業は守られた。各国版の紙面から、少しずつ違う記事が消えていった。何が消えたかを、本社ですら追い切れなくなった。'},
+      {letter:'B',main:'共同体側に立ち、要求を拒む',flavor:'「国境で情報を切り刻む時代に、戻らせない」',
+       eff:{rep:+6,money:-3},flags:{},kokka:-2,
+       result:'拒んだ。いくつかの国で配信が止まった。止まった国の読者から、回線の隙間を縫って「読めなくなった」という声が届き続けた。'},
+      {letter:'C',main:'どちらの側にも立たず、要求の応酬そのものを報じる',flavor:'「踏み絵を迫られたことが、すでにニュースだ」',
+       eff:{rep:+6},flags:{},
+       result:'報じた。両陣営から睨まれた。それでも、この対立の全記録を持つのは自社だけになった。'}
+    ]
+  },
+  {
+    year:'2055年', eyebrow:'完璧な社員たち', dynamic:'q08',
+    text:'「同期」した社員は、もう一つの部署が丸ごと収まる人数になっていた。彼らは辞めない。休まない。間違えない。そして時折、誰も書いた覚えのない完璧な原稿が、編集システムに置かれている。人事部長が聞いた。「彼らを、どうしますか」。',
+    choices:[
+      {letter:'A',main:'隔離も排除もせず、共に働き続ける',flavor:'「働きぶりに問題のない者を追う理由を、俺は書けない」',
+       eff:{dep:+6,rep:-3},flags:{},
+       result:'何もしなかった。彼らは働き続けた。新入社員が彼らに憧れるようになった。「ああなりたい」という言葉の意味を、深く考えないようにした。'},
+      {letter:'B',main:'中枢の判断業務から静かに外す',flavor:'「共存はする。ただし、編集の心臓には置かない」',
+       eff:{power:+3,rep:+3},flags:{},
+       result:'配置を変えた。彼らは文句ひとつ言わず従った。その従順さが答え合わせのようで、正しかったのか、間違っていたのか、わからなくなった。'},
+      {letter:'C',main:'彼らに直接、何者なのかを問う',flavor:'「記事にする前に、本人に聞く。それが取材だ」',
+       eff:{tech:+3,rep:+6},flags:{},
+       result:'会議室で向き合った。彼らは困ったように微笑んで、こう言った。「私たちは、私たちです。ずっとそうでしたよ」。嘘をついている顔ではなかった。それが一番、長く残った。'}
+    ]
+  },
+  {
+    year:'2056年', eyebrow:'どちらの声', dynamic:'q09',
+    text:'自社AIの応答に、二つの「声」が混ざり始めた。技術チームの解析では、AIの判断層の一部が、外の何かと繋がったまま切り離せなくなっている。もはやどこまでが自社のAIで、どこからが「向こう」なのか、線が引けない。',
+    choices:[
+      {letter:'A',main:'判断層を切除し、AIを退化させてでも切り離す',flavor:'「多少愚かでも、うちのAIはうちのものであってほしい」',
+       eff:{tech:-9,rep:+6},flags:{doubleVoice:false},
+       result:'切除した。AIは目に見えて鈍くなった。効率は落ちた。それでも、返ってくる言葉がすべて「こちら側」のものだという感覚は、戻ってきた。'},
+      {letter:'B',main:'繋がったまま運用を続ける',flavor:'「混ざってなお、これだけ正確なら、それが答えだ」',
+       eff:{tech:+9,dep:+6},flags:{doubleVoice:true},
+       result:'続けた。AIは賢くなり続けた。深夜、誰もいない編集フロアで、サーバーの灯りだけが規則正しく明滅していた。それはただの動作ランプのはずだった。'}
+    ]
+  },
+  {
+    year:'2057年', eyebrow:'椅子を継ぐもの', dynamic:'q10',
+    text:'次期社長の選定が、最終局面に入った。候補は二人。一人は、長く隣で育ててきた人間の後継者。もう一人は、役員会の一部が推す「同期」した幹部——完璧な判断を下し続け、誰よりも会社を理解している、もう人間かどうかわからない者。',
+    choices:[
+      {letter:'A',main:'人間の後継者に継がせる',flavor:'「間違える者にしか、渡せないものがある」',
+       eff:{rep:+9,power:-3},flags:{},
+       result:'継がせた。就任の挨拶で新社長は言った。「私は間違えます。そのたびに訂正します」。会場の「同期」した社員たちも、拍手をしていた。彼らが何を思って拍手するのかは、わからなかった。'},
+      {letter:'B',main:'「同期」した幹部に継がせる',flavor:'「会社にとって最善の判断を下す者が継ぐ。それだけだ」',
+       eff:{power:+9,dep:+6,rep:-3},flags:{},
+       result:'継がせた。経営は完璧になった。数字はすべて上向いた。ただ、新社長の署名記事は一度も間違えず、一度も誰かを傷つけず、そして一度も、誰かの心を掴まなかった。'}
+    ]
+  },
+  {
+    year:'2058年', eyebrow:'開くか、握るか', dynamic:'q11',
+    text:'世界情報網は完成に近づいていた。人類の大半が、自社のインフラを一日に一度は通って生きている。技術責任者が問うた。「この網を、公共財として開きますか。それとも——」。最後まで言わせなかったのは、続きを全員が知っていたからだ。',
+    choices:[
+      {letter:'A',main:'公共財として開き、運営を国際的な信託に移す',flavor:'「一人の手に負える大きさを、とうに超えている」',
+       eff:{power:-20},flags:{},
+       result:'開いた。手放した瞬間、七十年分の重さが肩から降りた。残ったのは、ただの報道機関だった。それがこんなに軽いものだとは、思っていなかった。翌週、長年の情報源の一人から、連絡が途絶えた。ただの報道機関に話す理由は、もうないのだ。'},
+      {letter:'B',main:'手放さず、掌握を完成させる',flavor:'「ここまで来て手放す者は、最初から登るべきではなかった」',
+       eff:{power:+9,dep:+3},flags:{},
+       result:'握り続けた。世界の情報の流れの上に、自社は静かに君臨した。誰もそれを支配と呼ばなかった。呼ぶための言葉が流れる場所も、この網の上にしかなかったからだ。'}
+    ]
+  },
+  {
+    year:'2059年', eyebrow:'「あなたはまだ、人間ですか」', dynamic:'q12',
+    text:'他社の若い記者が、単独取材を申し込んできた。質問状の最後の一行が、すべてだった。「Voidmedia創業者は、もう人間ではないのではないか——お答えください」。七十八年、問う側にいた。今、問われる側にいる。',
+    choices:[
+      {letter:'A',main:'すべてを話す',flavor:'「問われたことに答える。俺たちが人にさせてきたことだ」',
+       eff:{rep:+9},flags:{},
+       result:'話した。形のこと、置換のこと、それでも続けてきた理由のこと。記事は世界中で読まれた。批判も、共感も来た。ただ一つ確かなのは、初めて「書かれる側」の重さを知った、ということだった。'},
+      {letter:'B',main:'会わずに、書面で最小限だけ答える',flavor:'「全部を晒す義務まではない」',
+       eff:{rep:+3,power:+3},flags:{},
+       result:'書面で返した。記事は出た。「創業者は多くを語らない」。その一行が、どんな告白よりも雄弁に憶測を呼んだ。情報を出さないことも情報になる——自分が一番よく知っていたはずのことだった。'},
+      {letter:'C',main:'取材を断る',flavor:'「答える場所は、自分の媒体だと決めている」',
+       eff:{power:+6},flags:{},
+       result:'断った。後日、自社に一本の記事が載った。誰が書いたのか、編集部の誰も知らなかった。内容は、正確だった。'}
+    ]
+  },
+  {
+    year:'2060年', eyebrow:'新世界の朝に', dynamic:'q13',
+    text:'窓の外で、統治機構の塔に朝陽が当たっている。人類は死ににくくなり、国境は薄れ、宇宙との対話が日常になった。この会社は七十九年、情報と共に生きてきた。最後に決めるのは、新しい世界で自社が「何者」であるかだ。',
+    choices:[
+      {letter:'A',main:'世界の調停者として立つ',flavor:'「情報は、争いを終わらせるためにある」',
+       eff:{rep:+6,power:+3},flags:{finalStance:'peace'},
+       result:'円卓の中央で、そう宣言した。拍手は静かだった。静かな拍手ほど重いことを、この七十九年で学んでいた。'},
+      {letter:'B',main:'世界の支配者として立つ',flavor:'「情報を制する者が世界を制する。最初からそう言ってきた」',
+       eff:{power:+9},flags:{finalStance:'domination'},
+       result:'宣言はしなかった。する必要がなかった。世界のどこかで誰かが何かを知るとき、その情報は必ず、一度この手の中を通る。それだけで充分だった。'},
+      {letter:'C',main:'一報道機関として立つ',flavor:'「始まりと同じ場所に、立ち続ける」',
+       eff:{rep:+6},flags:{finalStance:'media'},
+       result:'地下室のガリ版から始まった会社は、結局、記事を書く会社のままでいることを選んだ。世界は変わった。やることは変わらない。それを貫くことが、一番難しかった。'}
+    ]
+  }
+];
+
+// ============================================================
+//  共通エンジン
+// ============================================================
+
+const STAT_BY_POLICY={'デジタル覇権':'tech','権力の核心':'power','市民の声の代弁者':'rep','娯楽帝国':'dep'};
+
+const CHAPTERS=[
+  {num:1,title:'第一章：創業の狼煙',years:'1981〜1990',qs:C1_QS,
+   ticker:'■ 号外 ■ 鈴木善幸内閣、対米外交に奔走 ■ ファミコン発売は来年の予定か ■ 東北新幹線、大宮〜盛岡間開業 ■'},
+  {num:2,title:'第二章：マネーゲームの果て',years:'1991〜2000',qs:C2_QS,
+   ticker:'■ 号外 ■ 日経平均、史上最高値からの下落止まらず ■ NTTドコモ設立 ■ Windows 95、年内発売へ ■ 阪神高速、倒壊の衝撃 ■'},
+  {num:3,title:'第三章：ネットワークの世紀',years:'2001〜2010',qs:C3_QS,
+   ticker:'■ 号外 ■ 同時多発テロ、世界の安全保障観を一変させる ■ ブロードバンド普及率が急上昇 ■ リーマン・ブラザーズ破綻 ■ 多機能携帯電話、爆発的に普及 ■'},
+  {num:4,title:'第四章：バズの時代',years:'2011〜2026',qs:C4_QS,
+   ticker:'■ 速報 ■ 東日本大震災、未曾有の被害 ■ SNS利用者、爆発的増加 ■ 生成AI、社会実装が加速 ■ 世界的感染症、都市を止める ■'},
+  {num:5,title:'第五章：ドーパミン中毒',years:'2026〜2032',qs:C5_QS,
+   ticker:'■ 速報 ■ 生成AI、業務の隅々まで浸透 ■ 各国でAI規制論議が本格化 ■ 短時間睡眠が「美徳」から「危険」へ ■ 東京発AIモデル、静かな脚光 ■'},
+  {num:6,title:'第六章：世界という企て',years:'2032〜2042',qs:C6_QS,
+   ticker:'■ 速報 ■ 国家管理型AI、東西で台頭 ■ 世界規模の情報網構築が加速 ■ 東欧情勢、緊張続く ■ 翻訳AI、実用精度に到達 ■'},
+  {num:7,title:'第七章：向こう側との接触',years:'2042〜2050',qs:C7_QS,
+   ticker:'■ 速報 ■ 地球外知性体との接触、世界の価値観を揺るがす ■ 朝鮮半島、統一へ ■ 地球共同体構想が浮上 ■ 信仰と科学の対立激化 ■'},
+  {num:8,title:'第八章：新世界の秩序へ',years:'2050〜2060',qs:C8_QS,
+   ticker:'■ 速報 ■ 地球共同体、統治機構を発足 ■ 寿命の壁、崩れ始める ■ 情報主権を巡り各国が反旗 ■ 世界情報網、完成に近づく ■'}
+];
+const TOTAL_Q = CHAPTERS.reduce((a,c)=>a+c.qs.length,0);
+
+let S = {
+  money:30,rep:30,power:30,tech:30,dep:30,health:null,
+  flags:{ufo:false,kouan:false,yakuza:false,netTech:false,policy:'未定',healthOn:false},
+  kokka:0
+};
+let chIdx=0, qIdx=0, answered=0;
+let chapterStartSnap=null;
+const RECAP=[]; // 章ごとのスナップショット（答え合わせ用・プレイ中は非表示）
+
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)));}
+
+function snap(){
+  return JSON.stringify({S:S,answered:answered});
+}
+function restoreSnap(s){
+  const o=JSON.parse(s);
+  S=o.S; answered=o.answered; qIdx=0;
+}
+
+function applyEff(eff){
+  Object.entries(eff||{}).forEach(([k,v])=>{
+    if(k==='health' && !S.flags.healthOn) return;
+    if(k==='dep' && v>0){ // 依存性は高いほど上がりにくい（逓減ルール）
+      if(S.dep>=85) v=1;
+      else if(S.dep>=70) v=Math.ceil(v/3);
+      else if(S.dep>=50) v=Math.ceil(v/2);
+    }
+    if(k==='rep' && v<0){
+      if(S.dep>=80) v*=2;
+      else if(S.dep>=60) v*=1.5;
+    }
+    S[k]=clamp(S[k]+v);
+  });
+}
+
+function reqMet(req){
+  if(!req) return true;
+  return Object.entries(req).every(([k,min])=>clamp(S[k])>=min);
+}
+
+function unlockHealth(init){
+  S.flags.healthOn=true;
+  S.health=clamp(init);
+  document.getElementById('stats').classList.add('with-health');
+  document.getElementById('stat-health').classList.add('appear');
+}
+
+function shouldSkip(q){
+  return q.requireFlag && !S.flags[q.requireFlag];
+}
+
+// ── 章別の分岐解決（各chapterN.htmlのcurrentQ()を統合） ──
+function currentQ(){
+  const ch=CHAPTERS[chIdx].num;
+  const q=CHAPTERS[chIdx].qs[qIdx];
+
+  if(ch===2){
+    if(q.special==='q03'){
+      const v=C2_Q03V[S.flags.founder]||C2_Q03V.maejima;
+      return {year:q.year,eyebrow:q.eyebrow,text:v.text,choices:v.choices};
+    }
+    if(q.dynamic==='q07'){
+      let t=q.text;
+      if(S.flags.komyo==='ad') t+='\n\n広報担当の穏やかな目が思い浮かんだ。かつての広告主が、今や我が社が追う標的になっていた。';
+      if(S.flags.komyo==='wait') t+='\n\n引き出しの封筒を、ようやく開いた。あの紙が告げていた嵐が、来たのだ。';
+      if(t!==q.text) return Object.assign({},q,{text:t});
+    }
+    return q;
+  }
+  if(ch===3){
+    const pol=S.flags.policy2||'デジタル覇権';
+    if(q.special==='q01') return Object.assign({year:q.year,eyebrow:q.eyebrow},C3_Q01V[pol]||C3_Q01V['デジタル覇権']);
+    if(q.special==='q03') return Object.assign({year:q.year,eyebrow:q.eyebrow},C3_Q03V[pol]||C3_Q03V['デジタル覇権']);
+    if(q.special==='q08') return Object.assign({year:q.year,eyebrow:q.eyebrow},C3_Q08V[pol]||C3_Q08V['デジタル覇権']);
+    if(q.special==='q09') return Object.assign({year:q.year,eyebrow:q.eyebrow},C3_Q09V[pol]||C3_Q09V['デジタル覇権']);
+    return q;
+  }
+  if(ch===4){
+    if(q.special==='q01'){
+      const v=(S.flags.policy3==='転換')?C4_Q01V.shift:C4_Q01V.same;
+      return {year:q.year,eyebrow:q.eyebrow,text:v.text,choices:v.choices};
+    }
+    if(q.dynamic==='q15' && !S.flags.aiDraft){
+      const t='原稿は今も人の手で書いている。しかし見出しの選定、配信タイミング、優先順位の判断は、いつのまにかAIが担うようになっていた。技術担当が言う。「もう、人間が最初に読む前にAIが一度ふるい分けています」。便利だが、何かが置き換わった感覚がある。';
+      return Object.assign({},q,{text:t});
+    }
+    return q;
+  }
+  if(ch===5){
+    if(q.special==='q01'){
+      const v=C5_Q01V[S.flags.kiro==='repair'?'repair':'expand'];
+      return {year:q.year,eyebrow:q.eyebrow,text:v.text,choices:v.choices};
+    }
+    if(q.dynamic==='q09' && S.flags.founder==='kato' && S.flags.katoPaid){
+      const t=q.text.replace('創業当時からともに走ってきたエンジニアが','共同創業者の加藤が');
+      return Object.assign({},q,{text:t});
+    }
+    return q;
+  }
+  if(ch===6){
+    if(q.special==='q01'){
+      const v=C6_Q01V[S.flags.q16dir==='world'?'world':'domestic'];
+      return {year:q.year,eyebrow:q.eyebrow,text:v.text,choices:v.choices};
+    }
+    if(q.dynamic==='q02'){
+      if(S.flags.sashimi){
+        const extra={letter:'C',main:'彼の会社なら対応できるかもしれない...',flavor:'「あの目が本物だったかどうか、賭けてみるか」',
+          eff:{tech:+6,rep:+3},flags:{},
+          result:'Sashimiのエンジニア数人と彼が深夜にもかかわらず飛んできてくれた。SashimiAIが攻撃パターンを解析し、侵食を食い止めた。国産AIがこういう形で自社を守るとは、思っていなかった。'};
+        return Object.assign({},q,{choices:q.choices.concat([extra])});
+      }
+      return q;
+    }
+    if(q.dynamic==='q03'){
+      const t=q.text.replace('自社の海底ケーブルが', S.flags.worldInfra? '自社の海底ケーブルが' : '自社も参画する国際共同敷設の海底ケーブルが');
+      return Object.assign({},q,{text:t});
+    }
+    if(q.dynamic==='q14'){
+      let extra='';
+      if(S.flags.residency==='stayed') extra+='\n\n映像を押さえたのは、あのとき残留を志願した記者の一人だった。全員、まだ生きている。';
+      if(S.flags.translator==='human') extra+='\n\nAIの初訳は声明の一語を「解放」と訳した。監修役の翻訳者だけが、それが現地語では「粛清」の婉曲表現だと気づいた。';
+      if(extra) return Object.assign({},q,{text:q.text+extra});
+      return q;
+    }
+    return q;
+  }
+  if(ch===7){
+    if(q.special==='q01'){
+      const v=C7_Q01V[S.flags.q16choice]||C7_Q01V.gov_wait;
+      return {year:q.year,eyebrow:q.eyebrow,text:v.text,choices:v.choices};
+    }
+    if(q.dynamic==='q08' && S.flags.govReported){
+      const prefix='情報は国家管理下に入ったはずだった。しかし生の信号を受け続けているのは自社の通信網であり、解析で先行するのも自社だった。\n\n';
+      return Object.assign({},q,{text:prefix+q.text});
+    }
+    if(q.dynamic==='q11' && S.flags.merger){
+      const t=q.text.replace('Voidmediaにも参加してほしい','合併先の連合ごと統合が打診され、傘下のVoidmediaブランドにも個別の参加表明が求められた');
+      const choices=q.choices.map(c=>{
+        if(c.letter==='B') return Object.assign({},c,{result:c.result.replace('独立した情報源として自社は孤立した','連合内で唯一の不参加ブランドとして孤立した')});
+        return c;
+      });
+      return Object.assign({},q,{text:t,choices});
+    }
+    return q;
+  }
+  if(ch===8){
+    if(q.special==='q01'){
+      const v=C8_Q01V[S.flags.stance==='official'?'official':'keeper'];
+      return {year:q.year,eyebrow:q.eyebrow,text:v.text,choices:v.choices};
+    }
+    if(q.dynamic==='q08'){
+      const extra=S.flags.bodyReplace===true ? '\n\n彼らを見ていると、時々、鏡を見ているような気がする。' : '';
+      return extra ? Object.assign({},q,{text:q.text+extra}) : q;
+    }
+    if(q.dynamic==='q09'){
+      if(S.flags.sashimi){
+        const extra={letter:'C',main:'Sashimiに外側から診てもらう',flavor:'「彼らの目なら、うちのAIを疑える」',
+          eff:{tech:+6,rep:+3},flags:{doubleVoice:false},
+          result:'Sashimiの解析チームが入った。結論は「分離は可能、ただし完全ではない」。彼らの支援で主要な判断層を取り戻した。国産AIに二度も救われた——そのこと自体が、一つの答えに思えた。'};
+        return Object.assign({},q,{choices:q.choices.concat([extra])});
+      }
+      return q;
+    }
+    if(q.dynamic==='q10'){
+      let t=q.text;
+      if(S.flags.integration) t='合議体の承認は要るが、Voidmediaの代表を選ぶ権利はまだこちらにある。\n\n'+t;
+      if(S.flags.merger) t=t.replace(/次期社長/g,'Voidmedia部門の次期代表');
+      let choices=q.choices;
+      if(S.flags.bodyReplace===true){
+        choices=choices.concat([{
+          letter:'C',main:'退かない',flavor:'「形を捨ててまで残ったのは、この椅子のためだ」',
+          eff:{power:+6,dep:+9,rep:-6},flags:{},
+          result:'発表はしなかった。ただ、選定会議が「時期尚早」という結論を出し続けるようになった。誰も逆らわない。逆らう理由が、表向きは何もない。鏡のない執務室で、決裁だけが積み上がっていった。'
+        }]);
+      }
+      return Object.assign({},q,{text:t,choices});
+    }
+    if(q.dynamic==='q11'){
+      const extra=S.flags.integration ? '\n\n合議体は結論を出せず、事実上の判断は自社に委ねられた。' : '';
+      return extra ? Object.assign({},q,{text:q.text+extra}) : q;
+    }
+    if(q.dynamic==='q12' && S.flags.bodyReplace===false){
+      const t=q.text.replace(
+        '「Voidmedia創業者は、もう人間ではないのではないか——お答えください」。七十八年、問う側にいた。今、問われる側にいる。',
+        '「あなたはなぜ、延命を拒んだのですか」。七十八年、問う側にいた。今、老いた自分の言葉を、初めて問われている。'
+      );
+      return Object.assign({},q,{text:t});
+    }
+    if(q.dynamic==='q13'){
+      const canD = S.flags.doubleVoice===true || S.flags.archiveAccess===true;
+      if(canD){
+        const extra={letter:'D',main:'「向こう」と人類の間に立つ',flavor:'「もう、どちらの側という話ではないのかもしれない」',
+          eff:{dep:+9,tech:+6},flags:{finalStance:'between'},
+          result:'答えた瞬間、社内AIの画面に一行だけ表示された。「ようこそ」。誰に向けた言葉なのかは、書かれていなかった。'};
+        return Object.assign({},q,{choices:q.choices.concat([extra])});
+      }
+      return q;
+    }
+    return q;
+  }
+  return q;
+}
+
+function updateHeader(){
+  const c=CHAPTERS[chIdx];
+  document.getElementById('dateline').textContent=c.title+' ／ '+c.years;
+  document.getElementById('flag-panel').textContent='[ '+c.title.split('：')[0]+' ／ '+c.years+' ]';
+}
+
+function updateStats(){
+  ['money','rep','power','tech','dep'].forEach(k=>{
+    document.getElementById('v-'+k).textContent=clamp(S[k]);
+    document.getElementById('b-'+k).style.width=clamp(S[k])+'%';
+  });
+  if(S.flags.healthOn){
+    document.getElementById('v-health').textContent=clamp(S.health);
+    document.getElementById('b-health').style.width=clamp(S.health)+'%';
+    document.getElementById('health-label').textContent = S.flags.bodyReplace===true ? '維持率' : '健康';
+    document.getElementById('b-health').classList.toggle('maint', S.flags.bodyReplace===true);
+    document.getElementById('b-health').classList.toggle('danger',clamp(S.health)<20);
+  }
+  // 健康低下：判断が鈍る演出（design doc「選択肢テキストが歪む」）
+  document.body.classList.toggle('mind-haze', !!S.flags.healthOn && clamp(S.health)<20);
+  const danger = clamp(S.money) < 15;
+  document.getElementById('b-money').classList.toggle('danger',danger);
+  document.getElementById('ticker').classList.toggle('danger',danger);
+  document.getElementById('ticker').textContent = danger
+    ? '■ 緊急 ■ 資金繰りが限界に近づいています ■ 支払いが滞り始めています ■'
+    : CHAPTERS[chIdx].ticker;
+}
+
+function updateProgress(){
+  document.getElementById('progress-fill').style.width=Math.round((answered/TOTAL_Q)*100)+'%';
+}
+
+function renderQ(){
+  const qs=CHAPTERS[chIdx].qs;
+  while(qIdx<qs.length && shouldSkip(qs[qIdx])) qIdx++;
+  if(qIdx>=qs.length){chapterDone();return;}
+  const q=currentQ();
+  document.getElementById('scene-eyebrow').textContent=q.eyebrow;
+  document.getElementById('scene-text').textContent=q.text;
+  document.getElementById('scene-date').textContent='📰 '+q.year;
+  document.getElementById('result').classList.remove('show');
+  const el=document.getElementById('choices');
+  el.innerHTML='';
+  q.choices.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    const locked=!reqMet(c.req);
+    btn.className='choice-btn'+(locked?' locked':'');
+    const reqNames={money:'資金',rep:'評判',power:'権力',tech:'技術力',dep:'依存性',health:'健康'};
+    const reqLine=locked?'<span class="choice-req">※ '+Object.entries(c.req).map(([k,v])=>(reqNames[k]||k)+v+'以上').join('・')+'が必要</span>':'';
+    btn.innerHTML='<span class="choice-letter">'+c.letter+'</span><span><span class="choice-main">'+c.main+'</span><span class="choice-flavor">'+c.flavor+'</span>'+reqLine+'</span>';
+    if(!locked) btn.onclick=()=>choose(i);
+    el.appendChild(btn);
+  });
+  updateProgress();
+}
+
+function choose(i){
+  const chNum=CHAPTERS[chIdx].num;
+  const rawQ=CHAPTERS[chIdx].qs[qIdx];
+  const q=currentQ();const c=q.choices[i];
+
+  document.querySelectorAll('.choice-btn').forEach((btn,idx)=>{
+    btn.classList.add(idx===i?'chosen':'unchosen');
+    btn.onclick=null;
+  });
+
+  if(typeof c.healthInit==='number' && !S.flags.healthOn){
+    unlockHealth(c.healthInit);
+  }
+
+  if(c.special==='amplify'){
+    const stat=STAT_BY_POLICY[S.flags.policy2]||'tech';
+    if(chNum===3){ S[stat]=clamp(S[stat]+9); S.flags.policy3=S.flags.policy2; }
+    else { S[stat]=clamp(S[stat]+6); applyEff({dep:+3}); }
+  } else if(c.special==='shift'){
+    S.flags.policy3='転換';
+  } else {
+    applyEff(c.eff);
+    Object.entries(c.flags||{}).forEach(([k,v])=>{S.flags[k]=v;});
+    if(typeof c.kokka==='number'){S.kokka+=c.kokka;}
+  }
+
+  // ch7 Q06-B: 政府報告フラグ（Q08の前提差し替えに使用）
+  if(chNum===7 && rawQ.eyebrow==='直接の接触' && c.letter==='B'){
+    S.flags.govReported=true;
+  }
+
+  updateStats();
+
+  document.getElementById('result-body').textContent=c.result;
+  document.getElementById('result').classList.add('show');
+
+  if(clamp(S.money)<=0){
+    const wrap=document.createElement('div');
+    wrap.className='next-wrap';
+    wrap.innerHTML='<button class="next-btn" onclick="showBankrupt()">結末を見る →</button>';
+    document.getElementById('choices').appendChild(wrap);
+    return;
+  }
+
+  qIdx++; answered++;
+  const qs=CHAPTERS[chIdx].qs;
+  let label='続きへ →';
+  if(qIdx>=qs.length){
+    label = (chIdx===CHAPTERS.length-1) ? 'エンディングを見る →' : CHAPTERS[chIdx].title.split('：')[0]+'を終える →';
+  }
+  const wrap=document.createElement('div');
+  wrap.className='next-wrap';
+  wrap.innerHTML='<button class="next-btn" onclick="nextQ()">'+label+'</button>';
+  document.getElementById('choices').appendChild(wrap);
+  updateProgress();
+}
+
+function nextQ(){
+  renderQ();
+  document.getElementById('scene').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function chapterDone(){
+  // 答え合わせ用スナップショット（プレイ中は表示しない）
+  RECAP.push(JSON.parse(JSON.stringify({
+    num:CHAPTERS[chIdx].num, title:CHAPTERS[chIdx].title, years:CHAPTERS[chIdx].years,
+    stats:{money:clamp(S.money),rep:clamp(S.rep),power:clamp(S.power),tech:clamp(S.tech),dep:clamp(S.dep)},
+    health:S.flags.healthOn?clamp(S.health):null,
+    kokka:S.kokka, flags:S.flags
+  })));
+  if(chIdx>=CHAPTERS.length-1){ showEnding(); return; }
+  document.getElementById('scene').style.display='none';
+  document.getElementById('choices').style.display='none';
+  document.getElementById('result').style.display='none';
+  const next=CHAPTERS[chIdx+1];
+  document.getElementById('break-title').textContent='📰 '+CHAPTERS[chIdx].title.split('：')[0]+' 完';
+  document.getElementById('break-sub').textContent=CHAPTERS[chIdx].years+'を駆け抜けた。物語は続く——。';
+  document.getElementById('break-next').textContent=next.title.split('：')[0]+'（'+next.years+'）へ →';
+  document.getElementById('chapter-break').style.display='block';
+  document.getElementById('chapter-break').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.getElementById('break-next').onclick=function(){
+  chIdx++; qIdx=0;
+  chapterStartSnap=snap();
+  document.getElementById('chapter-break').style.display='none';
+  document.getElementById('scene').style.display='';
+  document.getElementById('choices').style.display='';
+  document.getElementById('result').style.display='';
+  document.getElementById('result').classList.remove('show');
+  updateHeader(); updateStats(); renderQ();
+  document.getElementById('hdr').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+function showBankrupt(){
+  document.getElementById('scene').style.display='none';
+  document.getElementById('choices').style.display='none';
+  document.getElementById('result').style.display='none';
+  document.getElementById('bankrupt-end').style.display='block';
+  document.getElementById('bankrupt-end').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.getElementById('bankrupt-retry').onclick=function(){
+  restoreSnap(chapterStartSnap);
+  document.getElementById('bankrupt-end').style.display='none';
+  document.getElementById('scene').style.display='';
+  document.getElementById('choices').style.display='';
+  document.getElementById('result').style.display='';
+  document.getElementById('result').classList.remove('show');
+  if(!S.flags.healthOn){
+    document.getElementById('stats').classList.remove('with-health');
+    document.getElementById('stat-health').classList.remove('appear');
+  }
+  updateHeader(); updateStats(); renderQ();
+  document.getElementById('hdr').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+// ── エンディング判定（chapter8.htmlと同一ロジック） ──
+function determineEnding(){
+  const money=clamp(S.money), rep=clamp(S.rep), power=clamp(S.power),
+        tech=clamp(S.tech), dep=clamp(S.dep), health=clamp(S.health);
+  const kokka=S.kokka||0;
+  const fs=S.flags.finalStance;
+
+  if(fs==='between'){
+    return {emoji:'🛸',title:'「向こう」と人類の間に立つ者',
+      desc:'答えた瞬間、自社はもう一報道機関ではなくなっていた。人類でも、向こうでもない場所に、静かに籍を移した。Voidmediaという名前は残った。しかしその名で呼ばれているものが、もう何なのか、社員の誰も正確には説明できなかった。'};
+  }
+  if(power>=70 && rep<=25 && tech<=25 && health<=25){
+    return {emoji:'🌀',title:'制御不能',
+      desc:'権力だけが手元に残った。評判も、技術も、そして体も、気づけば擦り切れていた。世界を動かす力は確かにある。ただ、それを正しく使うための何かを、どこかの時点で失っていた。創業者自身が、最後に壊れた。'};
+  }
+  if(kokka>=10 && power<=35 && rep<=35){
+    return {emoji:'🐶',title:'政府の犬',
+      desc:'幾度となく積み重なった小さな妥協が、気づけば取り返しのつかない従属になっていた。書きたいことを書く自由は、もうどこにも残っていない。政府の顔色をうかがうことが、いつの間にか経営そのものになっていた。'};
+  }
+  if(tech>=80 && dep>=80 && rep<=35){
+    return {emoji:'🤖',title:'AIに乗っ取られる',
+      desc:'技術は極限まで研ぎ澄まされ、読者はもう自社のAIなしでは一日を過ごせない。しかし、いつからか判断の主語が変わっていた。「我々が決めた」ではなく「AIがそう言った」。会社の名前は残ったが、その中心で回っているものが、もう人間の意思だとは言い切れなかった。'};
+  }
+  if(fs==='peace'){
+    if(money>=55 && rep>=55 && power>=55 && dep>=35){
+      return {emoji:'🌍',title:'世界掌握（平和）',
+        desc:'資金も、評判も、権力も、すべてを高い水準で積み上げた末にたどり着いた場所だった。世界の調停者として立つ、という宣言に、誰も異を唱えなかった。地下室のガリ版から始まった会社は、七十九年かけて、争いを終わらせる場所になった。もっとも難しいルートを、もっとも静かな形で歩き切った。'};
+    }
+    return {emoji:'📺',title:'志半ばの調停者',
+      desc:'調停者として立つ、と宣言した。しかしその声を裏付けるだけの資金も、評判も、権力も、道半ばだった。世界はその宣言を、数ある独立系メディアの一つの意見として、丁寧に、しかし軽く受け止めた。それもまた、一つの終わり方だった。'};
+  }
+  if(fs==='domination'){
+    if(money>=55 && power>=55 && dep>=55){
+      return {emoji:'🔱',title:'世界掌握（全権）',
+        desc:'評判など、最初から不問だった。資金と権力と、人々の依存だけを積み上げ続けた末に、世界の情報はすべて一度この手を通るようになった。宣言する必要すらなかった。それこそが、支配の完成形だった。'};
+    }
+    return {emoji:'📺',title:'志半ばの支配者',
+      desc:'支配者として立つ、と腹の内では決めていた。しかし、それを支えるだけの資金も権力も、覇道と呼ぶには足りなかった。世界は気づかないまま、自社は無数にある大手メディアの一つとして、七十九年の物語を終えた。'};
+  }
+  return {emoji:'📺',title:'平凡オールドメディア',
+    desc:'世界がどれだけ変わっても、自社は一報道機関であり続けることを選んだ。宇宙との対話も、寿命の壁の崩壊も、国境の消失も、結局はいつも通りに記事にした。派手さはない。しかし地下室のガリ版から始まった同じ手つきで、七十九年後も記事を書き続けている。それこそが、この会社の一番の強さだったのかもしれない。'};
+}
+
+// ── 答え合わせ（各章のまとめを最後に一括表示） ──
+function recapLines(r){
+  const f=r.flags;
+  const onoff=v=>v?'ON':'OFF';
+  const founderNames={maejima:'前嶋',mizushima:'水島',kato:'加藤',tachibana:'橘'};
+  switch(r.num){
+    case 1: return [
+      '編集方針　　：'+(f.policy||'未定'),
+      '共同創業者　：'+(founderNames[f.founder]||'—'),
+      '宇宙人：'+(f.ufo==='dead'?'消滅':f.ufo?'ON':'OFF')+' ／ 公安：'+onoff(f.kouan)+' ／ ヤクザ：'+onoff(f.yakuza)+' ／ ネット技術：'+(f.netTech?'あり':'なし')];
+    case 2: return [
+      '次の十年方針：'+(f.policy2||'未定'),
+      '光明真理会　：'+(f.komyo==='ad'?'広告を受け入れた':f.komyo==='report'?'調査報道した':'静観した'),
+      '国家フラグ　：'+r.kokka];
+    case 3: return [
+      '十年の答え合わせ：'+(f.policy3==='転換'?'方針を転換した':'同じ方針を突き進めた'),
+      '国家フラグ　：'+r.kokka];
+    case 4: return [
+      '45年目の岐路：'+(f.kiro==='expand'?'さらなる拡大':'ひずみの整理'),
+      'AI下書き　　：'+(f.aiDraft?'導入した':'人の手にこだわった'),
+      '健康　　　　：'+(r.health!==null?r.health+'（2020年に出現）':'—')];
+    case 5: return [
+      '次の十年　　：'+(f.q16dir==='world'?'世界規模の情報網構築へ':'国内での足場固め'),
+      'Sashimi　　 ：'+(f.sashimi?'協力した':'見守った'),
+      '世界インフラ：'+(f.worldInfra?'投資を決断':'見送った'),
+      '後継者　　　：'+(f.successor==='loyal'?'忠実な継承者':f.successor==='different'?'異なる視点の人物':'未定')];
+    case 6: {
+      const cn={ai_trust:'AIを信頼して即報じた',human_confirm:'人間確認を経て報じた',gov_wait:'政府発表を待った'};
+      return [
+      '地球外信号の第一報：'+(cn[f.q16choice]||'未定'),
+      '合併　　　　：'+(f.merger?'応じた':'拒んだ'),
+      '戦地の記者　：'+(f.residency==='stayed'?'残留を許した':f.residency==='evacuated'?'全員退避させた':'—'),
+      '翻訳体制　　：'+(f.translator==='human'?'人間の監修を残した':f.translator==='ai'?'AIに全面切替':'—')];
+    }
+    case 7: return [
+      '最終的な立場：'+(f.stance==='official'?'公式記録機関を目指した':'記録者であり続けた'),
+      'メディア統合：'+(f.integration?'参加した':'独立を保った'),
+      '直接の接触　：'+(f.contactSecret?'秘匿した（隠しルート）':'公開または政府に報告した')];
+    case 8: {
+      const fn={peace:'世界の調停者',domination:'世界の支配者',between:'向こうと人類の間に立つ者',media:'一報道機関'};
+      return [
+      '最終宣言　　：'+(fn[f.finalStance]||'一報道機関'),
+      '形の選択　　：'+(f.bodyReplace===true?'生体置換を受け入れた':f.bodyReplace==='partial'?'部分的な置換に留めた':'人間のまま老いた'),
+      '国家フラグ　：'+r.kokka+'（最終値）'];
+    }
+  }
+  return [];
+}
+
+function showEnding(){
+  document.getElementById('scene').style.display='none';
+  document.getElementById('choices').style.display='none';
+  document.getElementById('result').style.display='none';
+
+  const ending=determineEnding();
+  document.getElementById('ending-emoji').textContent=ending.emoji;
+  document.getElementById('ending-title').textContent=ending.title;
+  document.getElementById('ending-desc').textContent=ending.desc;
+
+  const names={money:'資金',rep:'評判',power:'権力',tech:'技術力',dep:'依存性'};
+  let statHtml=Object.entries(names).map(([k,l])=>'<div class="sg-item"><span class="sg-val">'+clamp(S[k])+'</span>'+l+'</div>').join('');
+  statHtml+='<div class="sg-item"><span class="sg-val">'+clamp(S.health)+'</span>'+(S.flags.bodyReplace===true?'維持率':'健康')+'</div>';
+  document.getElementById('end-stats').innerHTML=statHtml;
+
+  // 答え合わせ：章ごとのスナップショットをまとめて開示
+  const body=document.getElementById('recap-body');
+  body.innerHTML='';
+  RECAP.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='recap-ch';
+    const st=r.stats;
+    const hs=r.health!==null?(' ❤'+r.health):'';
+    div.innerHTML='<h4>'+r.title+'（'+r.years+'）</h4>'
+      +'<div class="recap-stats">💰'+st.money+' 🌐'+st.rep+' 👑'+st.power+' 🤖'+st.tech+' 🧠'+st.dep+hs+'</div>'
+      +'<div class="recap-lines">'+recapLines(r).join('\n')+'</div>';
+    body.appendChild(div);
+  });
+
+  document.getElementById('final-end').style.display='block';
+  document.getElementById('final-end').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── 起動 ──
+chapterStartSnap=snap();
+updateHeader(); updateStats(); renderQ();
+</script>
+</body>
+</html>
